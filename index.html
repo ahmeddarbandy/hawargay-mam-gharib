@@ -678,4 +678,52 @@
         var actionButtons = "<button type='button' class='btn-print' onclick='printOneById(\"" + safeId + "\")'>پرێنت</button>";
 
         if (canEdit) {
-          actionButtons = "<button type='button'
+          actionButtons = "<button type='button' class='btn-edit' onclick='editRecordById(\"" + safeId + "\")'>ئیدیت</button>" + actionButtons;
+        }
+        if (canDelete) {
+          actionButtons += "<button type='button' class='btn-delete' onclick='deleteRecordById(\"" + safeId + "\")'>سڕینەوە</button>";
+        }
+
+        html += "<tr>" +
+          "<td>" + escapeHtml(r.date || "") + "</td>" +
+          "<td>" + escapeHtml(r.name || "") + "</td>" +
+          "<td>" + escapeHtml(r.phone || "") + "</td>" +
+          "<td>" + escapeHtml(r.address || "") + "</td>" +
+          "<td>" + escapeHtml(r.item || "") + "</td>" +
+          "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
+          "<td>" + escapeHtml(r.price != null ? r.price : 0) + "</td>" +
+          "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
+          "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
+          "<td><div class='actions'>" + actionButtons + "</div></td>" +
+        "</tr>";
+      }
+
+      if (records.length === 0) {
+        html = "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە تا ئێستا</td></tr>";
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    function printOneById(docId) {
+      var r = records.find(function(item) { return item.id === docId; });
+      if (!r) return;
+
+      document.getElementById("receipt").innerHTML =
+        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
+        "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
+        "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
+        "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
+        "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
+        "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
+        "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
+        "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>" +
+        "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
+        "<hr />" +
+        "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
+
+      window.print();
+    }
+  </script>
+</body>
+</html>
