@@ -16,19 +16,92 @@
     }
 
     .header-box {
+      position: relative;
       text-align: center;
-      background-color: #ffffff;
-      padding: 18px 24px;
-      border-radius: 14px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      background:
+        radial-gradient(circle at top right, rgba(2, 132, 199, 0.11), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(217, 119, 6, 0.11), transparent 45%),
+        #ffffff;
+      padding: 26px 24px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.06),
+        inset 0 0 0 5px #ffffff,
+        inset 0 0 0 7px #0284c7;
       margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .header-box::before,
+    .header-box::after {
+      content: "〰 ❖ 〰";
+      position: absolute;
+      top: 10px;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #0369a1;
+      opacity: 0.8;
+    }
+
+    .header-box::before {
+      right: 18px;
+    }
+
+    .header-box::after {
+      left: 18px;
+    }
+
+    .logo-ornament {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 30px;
+      border: 1.5px dashed #0284c7;
+      border-radius: 14px;
+      background-color: rgba(240, 249, 255, 0.7);
     }
 
     .header-box img {
-      max-width: 175px;
+      max-width: 190px;
       height: auto;
       display: block;
       margin: 0 auto;
+    }
+
+    .logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #0f172a;
+    }
+
+    .logo-fallback .pattern-mark {
+      font-size: 20px;
+      color: #0369a1;
+      letter-spacing: 4px;
+    }
+
+    .logo-fallback .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .logo-fallback .brand-sub {
+      font-size: 12.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .header-box.logo-missing .header-img {
+      display: none;
+    }
+
+    .header-box.logo-missing .logo-fallback {
+      display: flex;
     }
 
     .top-bar {
@@ -268,8 +341,21 @@
 </head>
 <body>
   <div class="no-print">
-    <div class="header-box">
-      <img src="logo.png" alt="Hawargay Mam Gharib Logo" />
+    <div id="header-box" class="header-box">
+      <div class="logo-ornament">
+        <img
+          class="header-img"
+          src="logo.png"
+          alt="Hawargay Mam Gharib Logo"
+          onload="document.getElementById('header-box').classList.remove('logo-missing')"
+          onerror="document.getElementById('header-box').classList.add('logo-missing')"
+        />
+        <div class="logo-fallback">
+          <span class="pattern-mark">〰 ❖ 〰</span>
+          <span class="brand-title">هەوارگەی مام غەریب</span>
+          <span class="brand-sub">سیستەمی تۆمارکردنی ئۆنلاین</span>
+        </div>
+      </div>
     </div>
 
     <div id="login-section" class="card login-card">
