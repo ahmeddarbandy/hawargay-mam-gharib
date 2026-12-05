@@ -1,0 +1,476 @@
+index.html
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هەوارگەی مام غەریب - سیستەمی تۆمارکردنی ئۆنلاین</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+
+    .header-box {
+      text-align: center;
+      background-color: #ffffff;
+      padding: 18px 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .header-box img {
+      max-width: 175px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .role-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .sync-status {
+      font-size: 13px;
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .btn-logout:hover { background: #dc2626; }
+
+    .card {
+      background-color: #ffffff;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .login-card {
+      max-width: 440px;
+      margin: 30px auto;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      font-size: 19px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 15px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    input:focus, select:focus {
+      border-color: #0f172a;
+    }
+
+    input[readonly] {
+      background-color: #f8fafc;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .ai-note {
+      font-size: 12px;
+      color: #0284c7;
+      margin-top: 2px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-add {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-add:hover { background-color: #334155; }
+
+    .btn-cancel {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      min-width: 820px;
+    }
+
+    th {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 10px;
+      text-align: right;
+      font-size: 14px;
+    }
+
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px;
+      text-align: right;
+      font-size: 14px;
+    }
+
+    tr:hover td { background-color: #f8fafc; }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-edit {
+      background-color: #f59e0b;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .btn-delete {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .btn-print {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .demo-accounts {
+      margin-top: 16px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    #receipt {
+      display: none;
+      border: 2px solid #000;
+      padding: 24px;
+      max-width: 460px;
+      margin: 20px auto;
+    }
+
+    #receipt .receipt-logo {
+      text-align: center;
+      border-bottom: 1.5px dashed #000;
+      padding-bottom: 12px;
+      margin-bottom: 15px;
+    }
+
+    #receipt .receipt-logo img {
+      max-width: 150px;
+      height: auto;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      #receipt { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <div class="header-box">
+      <img src="logo.png" alt="Hawargay Mam Gharib Logo" />
+    </div>
+
+    <div id="login-section" class="card login-card">
+      <h2>چوونەژوورەوە بۆ سیستەم</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field-group">
+          <label>ناوی بەکارهێنەر (Username)</label>
+          <input id="login-user" type="text" placeholder="بۆ نموونە: gharib" />
+        </div>
+        <div class="field-group">
+          <label>تێپەڕەوشە (Password)</label>
+          <input id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()" />
+        </div>
+        <button type="button" class="btn-add" onclick="login()">چوونەژوورەوە</button>
+      </div>
+
+      <div class="demo-accounts">
+        <strong>ئەکاوەنتەکانی سیستەم:</strong><br />
+        - <strong>مەنێجەر:</strong> <code>gharib</code> / پاسۆرد: <code>g321</code><br />
+        - <strong>داخڵکردن و دەستکاری:</strong> <code>Ahmed</code> / پاسۆرد: <code>Ah321</code><br />
+        - <strong>بینین تەنیا:</strong> <code>hawkar</code> / پاسۆرد: <code>H321</code>
+      </div>
+    </div>
+
+    <div id="app-section" style="display: none;">
+      <div class="top-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <span class="role-badge" id="current-role-badge"></span>
+          <span class="sync-status" id="sync-status">● پەیوەست بە داتابەیسی هاوبەش</span>
+        </div>
+        <button type="button" class="btn-logout" onclick="logout()">چوونەدەرەوە</button>
+      </div>
+
+      <div id="form-card" class="card">
+        <h2 id="form-title">تۆمارکردنی کاڵا</h2>
+        <div class="grid">
+          <div class="field-group">
+            <label>ناو</label>
+            <input id="name" type="text" placeholder="ناوی کڕیار" />
+          </div>
+
+          <div class="field-group">
+            <label>ژمارەی مۆبایل</label>
+            <input id="phone" type="text" placeholder="0770..." />
+          </div>
+
+          <div class="field-group">
+            <label>ناونیشان</label>
+            <input id="address" type="text" placeholder="ناونیشانی کڕیار" />
+          </div>
+
+          <div class="field-group">
+            <label>جۆری کاڵا</label>
+            <select id="item" onchange="onItemOrPriceChange()">
+              <option value="ماسی گۆشت سوور">ماسی گۆشت سوور</option>
+              <option value="ماسی گۆشت سپی">ماسی گۆشت سپی</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>کیلۆ</label>
+            <input id="kg" type="number" step="0.01" min="0" placeholder="بۆ نموونە 2.5" oninput="aiCalculateTotal()" />
+          </div>
+
+          <div class="field-group">
+            <label>نرخ (دینار بۆ هەر کیلۆیەک)</label>
+            <select id="price" onchange="aiCalculateTotal()">
+              <option value="12000">12000 (ماسی گۆشت سوور)</option>
+              <option value="8500">8500 (ماسی گۆشت سپی)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>نرخی دلیڤەری</label>
+            <input id="delivery" type="number" step="0.01" min="0" placeholder="نرخی دلیڤەری" oninput="aiCalculateTotal()" />
+          </div>
+
+          <div class="field-group">
+            <label>ڕۆژژمێر (بەروار)</label>
+            <input id="date" type="date" />
+          </div>
+
+          <div class="field-group">
+            <label>کۆی گشتی (حیسابی زیرەکی AI)</label>
+            <input id="total" type="number" readonly placeholder="0" />
+            <span class="ai-note">✦ بە شێوەی خۆکار (کیلۆ × نرخ) + دلیڤەری کۆ دەکاتەوە</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="submit-btn" type="button" class="btn-add" onclick="saveRecord()">زیادکردن بۆ لیست</button>
+          <button id="cancel-btn" type="button" class="btn-cancel" onclick="cancelEdit()">پاشگەزبوونەوە</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>لیستی تۆمارکردنەکان</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>بەروار</th>
+                <th>ناو</th>
+                <th>ژمارەی مۆبایل</th>
+                <th>ناونیشان</th>
+                <th>جۆری کاڵا</th>
+                <th>کیلۆ</th>
+                <th>نرخ</th>
+                <th>نرخی دلیڤەری</th>
+                <th>کۆی گشتی</th>
+                <th>کردارەکان</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="receipt"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyA0UT3oG0qzSpF8kQ5qGf5PTvC_e3kaYGs",
+      authDomain: "hawargay-mam-gharib.firebaseapp.com",
+      projectId: "hawargay-mam-gharib",
+      storageBucket: "hawargay-mam-gharib.firebasestorage.app",
+      messagingSenderId: "434334693664",
+      appId: "1:434334693664:web:f2fa2afb26da0de202ff45",
+      measurementId: "G-SD7F4BGN9Z"
+    };
+
+    var db = null;
+    var isCloudReady = false;
+    var unsubscribeOrders = null;
+
+    try {
+      if (typeof firebase !== "undefined" && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        isCloudReady = true;
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    var ACCOUNTS = {
+      "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)" },
+      "ahmed":  { pass: "Ah321", role: "entry",   label: "کارمەندی داخڵکردن و دەستکاری (Ahmed)" },
+      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)" }
+    };
+
+    var currentUser = null;
+    var editDocId = null;
+    var records = [];
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getTodayDate() {
+      var now = new Date();
+      var y = now.getFullYear();
+      var m = String(now.getMonth() + 1).padStart(2, "0");
+      var d = String(now.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function startRealtimeSync() {
+      var statusEl = document.getElementById("sync-status");
+      if (!isCloudReady || !db) {
+        statusEl.textContent = "⚠ هێشتا firebaseConfig دانەنراوە یان سکریپتی Firebase بار نەبووە";
+        statusEl.style.color = "#d97706";
+        return;
+      }
+
+      if (typeof unsubscribeOrders === "function") {
+        unsubscribeOrders();
+      }
+
+      statusEl.textContent = "⏳ خەریکە پەیوەندی دەبەسترێت...";
+      statusEl.style.color = "#0284c7";
+
+      unsubscribeOrders = db.collection("orders").orderBy("createdAt",
