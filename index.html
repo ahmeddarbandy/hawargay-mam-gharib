@@ -575,4 +575,138 @@
       var dateVal = document.getElementById("date").value || getTodayDate();
       var totalVal = (kgVal * priceVal) + deliveryVal;
 
-      if (!
+      if (!nameVal) {
+        alert("تکایە ناو بنووسە");
+        return;
+      }
+
+      var payload = {
+        date: dateVal,
+        name: nameVal,
+        phone: phoneVal,
+        address: addressVal,
+        item: itemVal,
+        kg: kgVal,
+        price: priceVal,
+        delivery: deliveryVal,
+        total: Number.isInteger(totalVal) ? totalVal : Number(totalVal.toFixed(2)),
+        createdBy: currentUser.username
+      };
+
+      if (editDocId === null) {
+        payload.createdAt = Date.now();
+        db.collection("orders").add(payload).then(function() {
+          resetForm();
+        }).catch(function(err) {
+          alert("هەڵە لە پاشەکەوتکردن: " + err.message);
+        });
+      } else {
+        db.collection("orders").doc(editDocId).update(payload).then(function() {
+          resetForm();
+        }).catch(function(err) {
+          alert("هەڵە لە نوێکردنەوە: " + err.message);
+        });
+      }
+    }
+
+    function editRecordById(docId) {
+      if (!currentUser || currentUser.role === "viewer") return;
+      var r = records.find(function(item) { return item.id === docId; });
+      if (!r) return;
+
+      editDocId = r.id;
+      document.getElementById("date").value = r.date || getTodayDate();
+      document.getElementById("name").value = r.name || "";
+      document.getElementById("phone").value = r.phone || "";
+      document.getElementById("address").value = r.address || "";
+      document.getElementById("item").value = r.item || "ماسی گۆشت سوور";
+      document.getElementById("kg").value = r.kg != null ? r.kg : "";
+      document.getElementById("price").value = r.price != null ? r.price : "12000";
+      document.getElementById("delivery").value = r.delivery != null ? r.delivery : "";
+      aiCalculateTotal();
+
+      document.getElementById("form-title").textContent = "دەستکاریکردنی تۆمار";
+      document.getElementById("submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری";
+      document.getElementById("cancel-btn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteRecordById(docId) {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت تۆمار بسڕێتەوە");
+        return;
+      }
+      if (!isCloudReady || !db) return;
+
+      if (confirm("دڵنیایت لە سڕینەوەی ئەم تۆمارە؟")) {
+        db.collection("orders").doc(docId).delete().catch(function(err) {
+          alert("هەڵە لە سڕینەوە: " + err.message);
+        });
+      }
+    }
+
+    function cancelEdit() {
+      resetForm();
+    }
+
+    function renderTable() {
+      var tbody = document.getElementById("rows");
+      var html = "";
+      var canEdit = currentUser && (currentUser.role === "manager" || currentUser.role === "entry");
+      var canDelete = currentUser && currentUser.role === "manager";
+
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var safeId = escapeHtml(r.id || "");
+        var actionButtons = "<button type='button' class='btn-print' onclick='printOneById(\"" + safeId + "\")'>پرێنت</button>";
+
+        if (canEdit) {
+          actionButtons = "<button type='button' class='btn-edit' onclick='editRecordById(\"" + safeId + "\")'>ئیدیت</button>" + actionButtons;
+        }
+        if (canDelete) {
+          actionButtons += "<button type='button' class='btn-delete' onclick='deleteRecordById(\"" + safeId + "\")'>سڕینەوە</button>";
+        }
+
+        html += "<tr>" +
+          "<td>" + escapeHtml(r.date || "") + "</td>" +
+          "<td>" + escapeHtml(r.name || "") + "</td>" +
+          "<td>" + escapeHtml(r.phone || "") + "</td>" +
+          "<td>" + escapeHtml(r.address || "") + "</td>" +
+          "<td>" + escapeHtml(r.item || "") + "</td>" +
+          "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
+          "<td>" + escapeHtml(r.price != null ? r.price : 0) + "</td>" +
+          "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
+          "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
+          "<td><div class='actions'>" + actionButtons + "</div></td>" +
+        "</tr>";
+      }
+
+      if (records.length === 0) {
+        html = "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە تا ئێستا</td></tr>";
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    function printOneById(docId) {
+      var r = records.find(function(item) { return item.id === docId; });
+      if (!r) return;
+
+      document.getElementById("receipt").innerHTML =
+        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
+        "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
+        "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
+        "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
+        "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
+        "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
+        "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
+        "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>" +
+        "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
+        "<hr />" +
+        "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
+
+      window.print();
+    }
+  </script>
+</body>
+</html>
