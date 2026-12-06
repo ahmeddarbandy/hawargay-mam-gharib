@@ -665,8 +665,18 @@
     }
 
     @media print {
-      body > *:not(#receipt) { display: none !important; }
-      #receipt { display: block !important; }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+      .no-print { display: none !important; }
+      #receipt {
+        display: block !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+      }
     }
   </style>
 </head>
@@ -2064,7 +2074,7 @@
       var discountVal = parseFloat(r.discount) || 0;
       var receiptEl = document.getElementById("receipt");
       receiptEl.innerHTML =
-        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
+        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' loading='eager' decoding='sync' onerror=\"this.parentNode.style.display='none'\" /></div>" +
         "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
         "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
         "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
@@ -2077,12 +2087,10 @@
         "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
 
       receiptEl.style.display = "block";
+      window.print();
       setTimeout(function() {
-        window.print();
-        setTimeout(function() {
-          receiptEl.style.display = "none";
-        }, 300);
-      }, 100);
+        receiptEl.style.display = "none";
+      }, 150);
     }
 
     document.addEventListener("change", function(e) {
