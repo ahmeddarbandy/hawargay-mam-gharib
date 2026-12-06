@@ -675,17 +675,17 @@
 
     <div id="login-section" class="card login-card">
       <h2>چوونەژوورەوە بۆ سیستەم</h2>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <form id="login-form" onsubmit="event.preventDefault(); login();" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="field-group">
-          <label>ناوی بەکارهێنەر (Username)</label>
+          <label for="login-user">ناوی بەکارهێنەر (Username)</label>
           <input id="login-user" type="text" placeholder="بۆ نموونە: gharib یان driver" autocomplete="username" />
         </div>
         <div class="field-group">
-          <label>تێپەڕەوشە (Password)</label>
+          <label for="login-pass">تێپەڕەوشە (Password)</label>
           <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
         </div>
-        <button id="login-btn" type="button" class="btn-add">چوونەژوورەوە</button>
-      </div>
+        <button id="login-btn" type="submit" class="btn-add" onclick="login()">چوونەژوورەوە</button>
+      </form>
     </div>
 
     <div id="app-section" style="display: none;">
@@ -878,6 +878,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
+    window.onerror = function(msg, url, lineNo) {
+      alert("هەڵەی کۆد لە دێڕی " + lineNo + ": " + msg);
+      return false;
+    };
+
     var firebaseConfig = {
       apiKey: "AIzaSyA0UT3oG0qzSpF8kQ5qGf5PTvC_e3kaYGs",
       authDomain: "hawargay-mam-gharib.firebaseapp.com",
@@ -892,15 +897,22 @@
     var isCloudReady = false;
     var unsubscribeOrders = null;
 
-    try {
-      if (typeof firebase !== "undefined" && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        isCloudReady = true;
+    function initFirebaseSafe() {
+      try {
+        if (typeof firebase !== "undefined" && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+          if (!firebase.apps || firebase.apps.length === 0) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.firestore();
+          isCloudReady = true;
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        isCloudReady = false;
       }
-    } catch (err) {
-      console.error("Firebase init error:", err);
     }
+
+    initFirebaseSafe();
 
     var ACCOUNTS = {
       "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)" },
@@ -1062,19 +1074,30 @@
     function startRealtimeSync() {
       var statusEl = document.getElementById("sync-status");
       if (!isCloudReady || !db) {
-        statusEl.textContent = "⚠ هێشتا firebaseConfig دانەنراوە یان سکریپتی Firebase بار نەبووە";
-        statusEl.style.color = "#d97706";
+        initFirebaseSafe();
+      }
+      if (!isCloudReady || !db) {
+        if (statusEl) {
+          statusEl.textContent = "⚠ پەیوەندی بە داتابەیسەوە نییە";
+          statusEl.style.color = "#d97706";
+        }
         return;
       }
 
-      if (typeof unsubscribeOrders === "function") unsubscribeOrders();
+      if (typeof unsubscribeOrders === "function") {
+        unsubscribeOrders();
+      }
 
-      statusEl.textContent = "⏳ خەریکە پەیوەندی دەبەسترێت...";
-      statusEl.style.color = "#0284c7";
+      if (statusEl) {
+        statusEl.textContent = "⏳ خەریکە پەیوەندی دەبەسترێت...";
+        statusEl.style.color = "#0284c7";
+      }
 
       unsubscribeOrders = db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(snapshot) {
-        statusEl.textContent = "● پەیوەست بە داتابەیسی هاوبەش";
-        statusEl.style.color = "#16a34a";
+        if (statusEl) {
+          statusEl.textContent = "● پەیوەست بە داتابەیسی هاوبەش";
+          statusEl.style.color = "#16a34a";
+        }
 
         records = [];
         snapshot.forEach(function(doc) {
@@ -1090,8 +1113,10 @@
       }, function(error) {
         console.error("Firestore snapshot error:", error);
         var msg = error && error.code ? error.code : (error && error.message ? error.message : "هەڵەی پەیوەندی");
-        statusEl.textContent = "⚠ کێشەی داتابەیس (" + msg + ")";
-        statusEl.style.color = "#dc2626";
+        if (statusEl) {
+          statusEl.textContent = "⚠ کێشەی داتابەیس (" + msg + ")";
+          statusEl.style.color = "#dc2626";
+        }
       });
     }
 
@@ -1106,7 +1131,7 @@
       var keys = Object.keys(ACCOUNTS);
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
-        if (ACCOUNTS[k].pass === p) {
+        if (ACCOUNTS[k].pass === p && p !== "") {
           return { username: k, acc: ACCOUNTS[k] };
         }
       }
@@ -1131,9 +1156,13 @@
         label: matched.acc.label
       };
 
-      document.getElementById("login-section").style.display = "none";
-      document.getElementById("app-section").style.display = "block";
-      document.getElementById("current-role-badge").textContent = "ئەکاوەنت: " + currentUser.label;
+      var loginSec = document.getElementById("login-section");
+      var appSec = document.getElementById("app-section");
+      var badge = document.getElementById("current-role-badge");
+
+      if (loginSec) loginSec.style.display = "none";
+      if (appSec) appSec.style.display = "block";
+      if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
 
       if (currentUser.role === "manager" || currentUser.role === "entry") {
         activeSection = "entry";
@@ -1149,10 +1178,15 @@
 
       closeDrawerMenu();
       applySectionVisibility();
-      startRealtimeSync();
       renderDayTabs();
       renderTable();
       renderManagerPaymentSection();
+
+      try {
+        startRealtimeSync();
+      } catch (e) {
+        console.error(e);
+      }
     }
 
     function logout() {
@@ -1213,6 +1247,7 @@
 
     function saveRecord() {
       if (!currentUser || (currentUser.role !== "manager" && currentUser.role !== "entry")) return;
+      if (!isCloudReady || !db) initFirebaseSafe();
       if (!isCloudReady || !db) {
         alert("پەیوەندی بە داتابەیسەوە ئامادە نییە.");
         return;
@@ -1607,67 +1642,49 @@
       }, 100);
     }
 
-    (function initBindings() {
-      var loginBtn = document.getElementById("login-btn");
-      if (loginBtn) loginBtn.addEventListener("click", login);
+    document.addEventListener("click", function(e) {
+      if (!e.target.closest(".top-left-controls")) closeDrawerMenu();
 
-      var userInput = document.getElementById("login-user");
-      var passInput = document.getElementById("login-pass");
-      if (userInput) {
-        userInput.addEventListener("keydown", function(ev) {
-          if (ev.key === "Enter") login();
-        });
+      var sectionBtn = e.target.closest("[data-section-tab]");
+      if (sectionBtn) {
+        selectSection(sectionBtn.getAttribute("data-section-tab"));
+        return;
       }
-      if (passInput) {
-        passInput.addEventListener("keydown", function(ev) {
-          if (ev.key === "Enter") login();
-        });
+      var dayBtn = e.target.closest("[data-day-page]");
+      if (dayBtn) {
+        selectDayPage(dayBtn.getAttribute("data-day-page"));
+        return;
       }
-
-      document.addEventListener("click", function(e) {
-        if (!e.target.closest(".top-left-controls")) closeDrawerMenu();
-
-        var sectionBtn = e.target.closest("[data-section-tab]");
-        if (sectionBtn) {
-          selectSection(sectionBtn.getAttribute("data-section-tab"));
-          return;
-        }
-        var dayBtn = e.target.closest("[data-day-page]");
-        if (dayBtn) {
-          selectDayPage(dayBtn.getAttribute("data-day-page"));
-          return;
-        }
-        var statusFilterBtn = e.target.closest("[data-status-filter]");
-        if (statusFilterBtn) {
-          selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
-          return;
-        }
-        var setStatusBtn = e.target.closest("[data-set-status]");
-        if (setStatusBtn) {
-          updateOrderStatus(setStatusBtn.getAttribute("data-order-id"), setStatusBtn.getAttribute("data-set-status"));
-          return;
-        }
-        var setPaymentBtn = e.target.closest("[data-set-payment]");
-        if (setPaymentBtn) {
-          updatePaymentStatus(setPaymentBtn.getAttribute("data-order-id"), setPaymentBtn.getAttribute("data-set-payment"));
-          return;
-        }
-        var printBtn = e.target.closest("[data-print-id]");
-        if (printBtn) {
-          printOneById(printBtn.getAttribute("data-print-id"));
-          return;
-        }
-        var editBtn = e.target.closest("[data-edit-id]");
-        if (editBtn) {
-          editRecordById(editBtn.getAttribute("data-edit-id"));
-          return;
-        }
-        var deleteBtn = e.target.closest("[data-delete-id]");
-        if (deleteBtn) {
-          deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
-        }
-      });
-    })();
+      var statusFilterBtn = e.target.closest("[data-status-filter]");
+      if (statusFilterBtn) {
+        selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
+        return;
+      }
+      var setStatusBtn = e.target.closest("[data-set-status]");
+      if (setStatusBtn) {
+        updateOrderStatus(setStatusBtn.getAttribute("data-order-id"), setStatusBtn.getAttribute("data-set-status"));
+        return;
+      }
+      var setPaymentBtn = e.target.closest("[data-set-payment]");
+      if (setPaymentBtn) {
+        updatePaymentStatus(setPaymentBtn.getAttribute("data-order-id"), setPaymentBtn.getAttribute("data-set-payment"));
+        return;
+      }
+      var printBtn = e.target.closest("[data-print-id]");
+      if (printBtn) {
+        printOneById(printBtn.getAttribute("data-print-id"));
+        return;
+      }
+      var editBtn = e.target.closest("[data-edit-id]");
+      if (editBtn) {
+        editRecordById(editBtn.getAttribute("data-edit-id"));
+        return;
+      }
+      var deleteBtn = e.target.closest("[data-delete-id]");
+      if (deleteBtn) {
+        deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+      }
+    });
   </script>
 </body>
 </html>
