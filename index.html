@@ -461,6 +461,32 @@
       color: #0f172a;
     }
 
+    .pass-edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pass-edit-input {
+      width: 125px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    .btn-pass-save {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .btn-pass-save:hover { background-color: #0369a1; }
+
     .multi-roles-box {
       display: flex;
       flex-wrap: wrap;
@@ -1389,7 +1415,7 @@
             <thead>
               <tr>
                 <th>ناوی بەکارهێنەر</th>
-                <th>تێپەڕەوشە</th>
+                <th>تێپەڕەوشە و گۆڕین</th>
                 <th>ڕۆڵەکانی ئێستا</th>
                 <th>گۆڕینی ڕۆڵەکان</th>
                 <th>کردارەکان</th>
@@ -1450,6 +1476,8 @@
     var unsubscribeStockMain = null;
 
     var roleOverrides = {};
+    var passwordOverrides = {};
+    var deletedBuiltInAccounts = {};
     var customAccounts = {};
     var editingAccountKey = null;
     var editingExpenseId = null;
@@ -1571,10 +1599,12 @@
       var keys1 = Object.keys(DEFAULT_ACCOUNTS);
       for (var i = 0; i < keys1.length; i++) {
         var k1 = keys1[i];
+        if (deletedBuiltInAccounts[k1]) continue;
         var dAcc = DEFAULT_ACCOUNTS[k1];
         var effRoles = normalizeRolesArray(roleOverrides[k1] || dAcc.roles);
+        var effPass = passwordOverrides[k1] != null ? String(passwordOverrides[k1]) : String(dAcc.pass);
         combined[k1] = {
-          pass: dAcc.pass,
+          pass: effPass,
           roles: effRoles,
           role: effRoles[0],
           label: getAccountBadgeText(effRoles, k1),
@@ -2400,16 +2430,44 @@
       unsubscribeUsers = db.collection("users").onSnapshot(function(snapshot) {
         var updatedCustom = {};
         var updatedOverrides = {};
+        var updatedPassOverrides = {};
+        var updatedDeletedBuiltIn = {};
 
         snapshot.forEach(function(doc) {
           var d = doc.data() || {};
-          var uname = String(d.username || doc.id || "").trim().toLowerCase();
+          var uname = String(d.username || "").trim().toLowerCase();
+
+          if (!uname && doc.id.indexOf("override_") === 0) {
+            uname = doc.id.replace("override_", "").trim().toLowerCase();
+          } else if (!uname && doc.id.indexOf("deleted_") === 0) {
+            uname = doc.id.replace("deleted_", "").trim().toLowerCase();
+          } else if (!uname) {
+            uname = String(doc.id || "").trim().toLowerCase();
+          }
+
           if (!uname) return;
+
+          if (d.isDeletedBuiltIn === true || doc.id === "deleted_" + uname) {
+            if (DEFAULT_ACCOUNTS[uname]) {
+              updatedDeletedBuiltIn[uname] = true;
+            }
+            return;
+          }
 
           var rolesList = normalizeRolesArray(d.roles || d.role);
 
-          if (d.isRoleOverride === true || DEFAULT_ACCOUNTS[uname]) {
+          if (d.isRoleOverride === true || doc.id === "override_" + uname || (DEFAULT_ACCOUNTS[uname] && d.pass == null)) {
+            if (d.role != null || d.roles != null) {
+              updatedOverrides[uname] = rolesList;
+            }
+            if (d.pass != null && String(d.pass).trim() !== "") {
+              updatedPassOverrides[uname] = String(d.pass).trim();
+            }
+          } else if (DEFAULT_ACCOUNTS[uname]) {
             updatedOverrides[uname] = rolesList;
+            if (d.pass != null && String(d.pass).trim() !== "") {
+              updatedPassOverrides[uname] = String(d.pass).trim();
+            }
           } else {
             updatedCustom[uname] = {
               id: doc.id,
@@ -2423,9 +2481,16 @@
         });
 
         roleOverrides = updatedOverrides;
+        passwordOverrides = updatedPassOverrides;
+        deletedBuiltInAccounts = updatedDeletedBuiltIn;
         customAccounts = updatedCustom;
 
         if (currentUser) {
+          if (deletedBuiltInAccounts[currentUser.username]) {
+            alert("ئەکاوەنتەکەت لەلایەن بەڕێوەبەرەوە سڕدرایەوە یان ناچالاک کرا.");
+            logout();
+            return;
+          }
           var allNow = getAllAccountsMap();
           if (allNow[currentUser.username]) {
             currentUser.roles = allNow[currentUser.username].roles;
@@ -2664,21 +2729,19 @@
       }
 
       var key = String(uname || "").trim().toLowerCase();
-      if (!key || DEFAULT_ACCOUNTS[key] || !customAccounts[key]) {
-        alert("تەنیا ئەکاوەنتە دروستکراوەکان دەتوانرێت لێرەوە دەستکاری بکرێن");
-        return;
+      if (!key) return;
+
+      if (customAccounts[key]) {
+        var acc = customAccounts[key];
+        editingAccountKey = key;
+        document.getElementById("new-user-name").value = acc.username || key;
+        document.getElementById("new-user-pass").value = acc.pass || "";
+        setFormRoleChecks(acc.roles || acc.role);
+        document.getElementById("user-form-title").textContent = "دەستکاریکردنی ئەکاوەنتی '" + key + "'";
+        document.getElementById("user-submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری ئەکاوەنت";
+        document.getElementById("user-cancel-btn").style.display = "inline-block";
+        document.getElementById("users-section").scrollIntoView({ behavior: "smooth" });
       }
-
-      var acc = customAccounts[key];
-      editingAccountKey = key;
-
-      document.getElementById("new-user-name").value = acc.username || key;
-      document.getElementById("new-user-pass").value = acc.pass || "";
-      setFormRoleChecks(acc.roles || acc.role);
-      document.getElementById("user-form-title").textContent = "دەستکاریکردنی ئەکاوەنتی '" + key + "'";
-      document.getElementById("user-submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری ئەکاوەنت";
-      document.getElementById("user-cancel-btn").style.display = "inline-block";
-      document.getElementById("users-section").scrollIntoView({ behavior: "smooth" });
     }
 
     function cancelEditAccount() {
@@ -2714,7 +2777,7 @@
       }
 
       if (DEFAULT_ACCOUNTS[uname]) {
-        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە؛ بۆ گۆڕینی ڕۆڵەکانی لە خشتەکەی خوارەوە بەکاربهێنە");
+        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە؛ لە خشتەکەی خوارەوە دەتوانیت پاسۆڕد و ڕۆڵەکانی بگۆڕیت");
         return;
       }
 
@@ -2756,6 +2819,8 @@
         alert(messageText);
       }
 
+      if (!isCloudReady || !db) initFirebaseSafe();
+
       if (isCloudReady && db) {
         var promiseChain = db.collection("users").doc(uname).set(userData);
         if (oldKey && oldKey !== uname) {
@@ -2770,6 +2835,72 @@
         });
       } else {
         finishSave(oldKey ? "گۆڕانکاری ئەکاوەنت پاشەکەوت کرا." : "ئەکاوەنتی '" + uname + "' دروست کرا.");
+      }
+    }
+
+    function updateUserPassword(uname, nextPass) {
+      if (!currentUser || !canManageUsers(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت پاسۆڕدی ئەکاوەنت بگۆڕێت");
+        return;
+      }
+
+      var key = String(uname || "").trim().toLowerCase();
+      var pVal = String(nextPass || "").trim();
+
+      if (!key) return;
+      if (!pVal || pVal.length < 2) {
+        alert("تکایە تێپەڕەوشێکی دروست بنووسە");
+        return;
+      }
+
+      if (!isCloudReady || !db) initFirebaseSafe();
+
+      if (DEFAULT_ACCOUNTS[key]) {
+        var effRoles = normalizeRolesArray(roleOverrides[key] || DEFAULT_ACCOUNTS[key].roles);
+        passwordOverrides[key] = pVal;
+        renderUsersSection();
+
+        if (isCloudReady && db) {
+          db.collection("users").doc("override_" + key).set({
+            username: key,
+            pass: pVal,
+            roles: effRoles,
+            role: effRoles[0],
+            isRoleOverride: true,
+            updatedAt: Date.now(),
+            updatedBy: currentUser.username
+          }, { merge: true }).then(function() {
+            alert("پاسۆڕدی ئەکاوەنتی '" + key + "' بە سەرکەوتوویی گۆڕدرا.");
+          }).catch(function(err) {
+            alert("هەڵە لە گۆڕینی پاسۆڕد: " + err.message);
+          });
+        } else {
+          alert("پاسۆڕدی ئەکاوەنتی '" + key + "' گۆڕدرا.");
+        }
+        return;
+      }
+
+      if (!customAccounts[key]) return;
+
+      customAccounts[key].pass = pVal;
+      renderUsersSection();
+
+      if (isCloudReady && db) {
+        db.collection("users").doc(key).set({
+          username: key,
+          pass: pVal,
+          roles: customAccounts[key].roles,
+          role: customAccounts[key].roles[0],
+          isRoleOverride: false,
+          updatedAt: Date.now(),
+          updatedBy: currentUser.username
+        }, { merge: true }).then(function() {
+          alert("پاسۆڕدی ئەکاوەنتی '" + key + "' بە سەرکەوتوویی گۆڕدرا.");
+        }).catch(function(err) {
+          alert("هەڵە لە گۆڕینی پاسۆڕد: " + err.message);
+        });
+      } else {
+        alert("پاسۆڕدی ئەکاوەنتی '" + key + "' گۆڕدرا.");
       }
     }
 
@@ -2800,6 +2931,8 @@
         return;
       }
 
+      if (!isCloudReady || !db) initFirebaseSafe();
+
       if (DEFAULT_ACCOUNTS[key]) {
         roleOverrides[key] = nextList;
         if (currentUser.username === key) {
@@ -2813,14 +2946,18 @@
         renderUsersSection();
 
         if (isCloudReady && db) {
-          db.collection("users").doc("override_" + key).set({
+          var docData = {
             username: key,
             roles: nextList,
             role: nextList[0],
             isRoleOverride: true,
             updatedAt: Date.now(),
             updatedBy: currentUser.username
-          }, { merge: true }).catch(function(err) {
+          };
+          if (passwordOverrides[key] != null) {
+            docData.pass = passwordOverrides[key];
+          }
+          db.collection("users").doc("override_" + key).set(docData, { merge: true }).catch(function(err) {
             alert("هەڵە لە پاشەکەوتکردنی ڕۆڵ: " + err.message);
           });
         }
@@ -2863,12 +3000,33 @@
       }
 
       var key = String(uname || "").trim().toLowerCase();
-      if (!key || DEFAULT_ACCOUNTS[key]) {
-        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە؛ تەنیا ڕۆڵەکانی دەگۆڕدرێت");
+      if (!key) return;
+
+      if (currentUser.username === key) {
+        alert("ناتوانیت ئەکاوەنتی خۆت بسڕیتەوە لە کاتی چوونەژوورەوەدا");
         return;
       }
 
       if (!confirm("دڵنیایت لە سڕینەوەی ئەکاوەنتی '" + key + "'؟")) return;
+
+      if (!isCloudReady || !db) initFirebaseSafe();
+
+      if (DEFAULT_ACCOUNTS[key]) {
+        deletedBuiltInAccounts[key] = true;
+        renderUsersSection();
+
+        if (isCloudReady && db) {
+          db.collection("users").doc("deleted_" + key).set({
+            username: key,
+            isDeletedBuiltIn: true,
+            deletedAt: Date.now(),
+            deletedBy: currentUser.username
+          }, { merge: true }).catch(function(err) {
+            alert("هەڵە لە سڕینەوەی ئەکاوەنت: " + err.message);
+          });
+        }
+        return;
+      }
 
       if (editingAccountKey === key) {
         resetAccountForm();
@@ -2903,6 +3061,12 @@
           chipsHtml += "<span class='role-tag'>" + escapeHtml(ROLE_LABELS[rolesList[c]] || rolesList[c]) + "</span>";
         }
 
+        var passBoxHtml =
+          "<div class='pass-edit-row'>" +
+            "<input type='text' class='pass-edit-input' data-pass-input='" + safeUser + "' value='" + escapeHtml(acc.pass) + "' />" +
+            "<button type='button' class='btn-pass-save' data-save-pass='" + safeUser + "'>گۆڕینی پاسۆڕد</button>" +
+          "</div>";
+
         var checksHtml = "<div class='multi-roles-box' style='padding:6px 8px; gap:5px;'>";
         for (var rIdx = 0; rIdx < ALL_ROLES_LIST.length; rIdx++) {
           var rCode = ALL_ROLES_LIST[rIdx];
@@ -2916,7 +3080,7 @@
         checksHtml += "</div>";
 
         var actionHtml = acc.builtIn
-          ? "<span style='color:#64748b; font-size:12.5px;'>بنەڕەتی (ڕۆڵەکان گۆڕاون)</span>"
+          ? "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوەی ئەکاوەنت</button>"
           : (
               "<button type='button' class='btn-edit' data-edit-user='" + safeUser + "'>ئیدیت</button>" +
               "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>"
@@ -2924,7 +3088,7 @@
 
         html += "<tr>" +
           "<td><strong>" + safeUser + "</strong></td>" +
-          "<td>" + escapeHtml(acc.pass) + "</td>" +
+          "<td>" + passBoxHtml + "</td>" +
           "<td><div class='roles-chips-wrap'>" + chipsHtml + "</div></td>" +
           "<td>" + checksHtml + "</td>" +
           "<td><div class='actions'>" + actionHtml + "</div></td>" +
@@ -3475,6 +3639,15 @@
       var deleteExpenseBtn = e.target.closest("[data-delete-expense]");
       if (deleteExpenseBtn) {
         deleteExpenseById(deleteExpenseBtn.getAttribute("data-delete-expense"));
+        return;
+      }
+      var savePassBtn = e.target.closest("[data-save-pass]");
+      if (savePassBtn) {
+        var targetU = savePassBtn.getAttribute("data-save-pass");
+        var passInput = document.querySelector("[data-pass-input='" + CSS.escape(targetU) + "']");
+        if (passInput) {
+          updateUserPassword(targetU, passInput.value);
+        }
         return;
       }
       var editUserBtn = e.target.closest("[data-edit-user]");
