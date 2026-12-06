@@ -166,6 +166,21 @@
       font-size: 19px;
     }
 
+    .fish-section {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background-color: #f8fafc;
+    }
+
+    .fish-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
     .field-group {
       display: flex;
       flex-direction: column;
@@ -184,8 +199,14 @@
       gap: 14px;
     }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
     @media (max-width: 800px) {
-      .grid { grid-template-columns: 1fr; }
+      .grid, .grid-2 { grid-template-columns: 1fr; }
     }
 
     input, select {
@@ -204,7 +225,7 @@
     }
 
     input[readonly] {
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
       font-weight: bold;
       color: #0f172a;
     }
@@ -213,6 +234,13 @@
       font-size: 12px;
       color: #0284c7;
       margin-top: 2px;
+    }
+
+    .sub-detail {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
     }
 
     .btn-row {
@@ -271,6 +299,7 @@
       padding: 10px;
       text-align: right;
       font-size: 14px;
+      vertical-align: top;
     }
 
     tr:hover td { background-color: #f8fafc; }
@@ -399,28 +428,39 @@
             <label>ناونیشان</label>
             <input id="address" type="text" placeholder="ناونیشانی کڕیار" />
           </div>
+        </div>
 
-          <div class="field-group">
-            <label>جۆری کاڵا</label>
-            <select id="item" onchange="onItemOrPriceChange()">
-              <option value="ماسی گۆشت سوور">ماسی گۆشت سوور</option>
-              <option value="ماسی گۆشت سپی">ماسی گۆشت سپی</option>
-            </select>
+        <div class="fish-section">
+          <div class="fish-section-title">ماسی گۆشت سوور (دەتوانیت تەنیا ئەمە یان لەگەڵ ماسی سپی هەڵبژێریت)</div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>کیلۆی ماسی گۆشت سوور</label>
+              <input id="kg-red" type="number" step="0.01" min="0" placeholder="بۆ نموونە 2.5" oninput="aiCalculateTotal()" />
+            </div>
+
+            <div class="field-group">
+              <label>نرخی ماسی گۆشت سوور (دینار / کیلۆ)</label>
+              <input id="price-red" type="number" step="1" min="0" value="12000" oninput="aiCalculateTotal()" />
+            </div>
           </div>
+        </div>
 
-          <div class="field-group">
-            <label>کیلۆ</label>
-            <input id="kg" type="number" step="0.01" min="0" placeholder="بۆ نموونە 2.5" oninput="aiCalculateTotal()" />
+        <div class="fish-section">
+          <div class="fish-section-title">ماسی گۆشت سپی (دەتوانیت تەنیا ئەمە یان لەگەڵ ماسی سوور هەڵبژێریت)</div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>کیلۆی ماسی گۆشت سپی</label>
+              <input id="kg-white" type="number" step="0.01" min="0" placeholder="بۆ نموونە 1.5" oninput="aiCalculateTotal()" />
+            </div>
+
+            <div class="field-group">
+              <label>نرخی ماسی گۆشت سپی (دینار / کیلۆ)</label>
+              <input id="price-white" type="number" step="1" min="0" value="8500" oninput="aiCalculateTotal()" />
+            </div>
           </div>
+        </div>
 
-          <div class="field-group">
-            <label>نرخ (دینار بۆ هەر کیلۆیەک)</label>
-            <select id="price" onchange="aiCalculateTotal()">
-              <option value="12000">12000 (ماسی گۆشت سوور)</option>
-              <option value="8500">8500 (ماسی گۆشت سپی)</option>
-            </select>
-          </div>
-
+        <div class="grid" style="margin-top: 14px;">
           <div class="field-group">
             <label>نرخی دلیڤەری</label>
             <input id="delivery" type="number" step="0.01" min="0" placeholder="نرخی دلیڤەری" oninput="aiCalculateTotal()" />
@@ -434,7 +474,7 @@
           <div class="field-group">
             <label>کۆی گشتی (حیسابی زیرەکی AI)</label>
             <input id="total" type="number" readonly placeholder="0" />
-            <span class="ai-note">✦ بە شێوەی خۆکار (کیلۆ × نرخ) + دلیڤەری کۆ دەکاتەوە</span>
+            <span class="ai-note">✦ (کیلۆی سوور × نرخ) + (کیلۆی سپی × نرخ) + دلیڤەری</span>
           </div>
         </div>
 
@@ -516,6 +556,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function formatNumber(num) {
+      var n = parseFloat(num) || 0;
+      return Number.isInteger(n) ? n : Number(n.toFixed(2));
     }
 
     function getTodayDate() {
@@ -604,36 +649,31 @@
       document.getElementById("login-section").style.display = "block";
     }
 
-    function onItemOrPriceChange() {
-      var itemVal = document.getElementById("item").value;
-      var priceSelect = document.getElementById("price");
-      if (itemVal === "ماسی گۆشت سوور") {
-        priceSelect.value = "12000";
-      } else if (itemVal === "ماسی گۆشت سپی") {
-        priceSelect.value = "8500";
-      }
-      aiCalculateTotal();
-    }
-
     function aiCalculateTotal() {
-      var kg = parseFloat(document.getElementById("kg").value) || 0;
-      var price = parseFloat(document.getElementById("price").value) || 0;
+      var kgRed = parseFloat(document.getElementById("kg-red").value) || 0;
+      var priceRed = parseFloat(document.getElementById("price-red").value) || 0;
+      var kgWhite = parseFloat(document.getElementById("kg-white").value) || 0;
+      var priceWhite = parseFloat(document.getElementById("price-white").value) || 0;
       var delivery = parseFloat(document.getElementById("delivery").value) || 0;
 
-      if (kg < 0) kg = 0;
+      if (kgRed < 0) kgRed = 0;
+      if (priceRed < 0) priceRed = 0;
+      if (kgWhite < 0) kgWhite = 0;
+      if (priceWhite < 0) priceWhite = 0;
       if (delivery < 0) delivery = 0;
 
-      var total = (kg * price) + delivery;
-      document.getElementById("total").value = Number.isInteger(total) ? total : total.toFixed(2);
+      var total = (kgRed * priceRed) + (kgWhite * priceWhite) + delivery;
+      document.getElementById("total").value = formatNumber(total);
     }
 
     function resetForm() {
       document.getElementById("name").value = "";
       document.getElementById("phone").value = "";
       document.getElementById("address").value = "";
-      document.getElementById("item").value = "ماسی گۆشت سوور";
-      document.getElementById("kg").value = "";
-      document.getElementById("price").value = "12000";
+      document.getElementById("kg-red").value = "";
+      document.getElementById("price-red").value = "12000";
+      document.getElementById("kg-white").value = "";
+      document.getElementById("price-white").value = "8500";
       document.getElementById("delivery").value = "";
       document.getElementById("date").value = getTodayDate();
       document.getElementById("total").value = 0;
@@ -654,28 +694,45 @@
       var nameVal = document.getElementById("name").value.trim();
       var phoneVal = document.getElementById("phone").value.trim();
       var addressVal = document.getElementById("address").value.trim();
-      var itemVal = document.getElementById("item").value;
-      var kgVal = parseFloat(document.getElementById("kg").value) || 0;
-      var priceVal = parseFloat(document.getElementById("price").value) || 0;
+      var kgRed = parseFloat(document.getElementById("kg-red").value) || 0;
+      var priceRed = parseFloat(document.getElementById("price-red").value) || 0;
+      var kgWhite = parseFloat(document.getElementById("kg-white").value) || 0;
+      var priceWhite = parseFloat(document.getElementById("price-white").value) || 0;
       var deliveryVal = parseFloat(document.getElementById("delivery").value) || 0;
       var dateVal = document.getElementById("date").value || getTodayDate();
-      var totalVal = (kgVal * priceVal) + deliveryVal;
 
       if (!nameVal) {
         alert("تکایە ناو بنووسە");
         return;
       }
 
+      if (kgRed <= 0 && kgWhite <= 0) {
+        alert("تکایە کیلۆی لانیکەم یەک جۆر ماسی (سوور یان سپی) بنووسە");
+        return;
+      }
+
+      var items = [];
+      if (kgRed > 0) items.push("ماسی گۆشت سوور");
+      if (kgWhite > 0) items.push("ماسی گۆشت سپی");
+      var itemSummary = items.join(" + ");
+
+      var totalKg = formatNumber(kgRed + kgWhite);
+      var totalVal = formatNumber((kgRed * priceRed) + (kgWhite * priceWhite) + deliveryVal);
+
       var payload = {
         date: dateVal,
         name: nameVal,
         phone: phoneVal,
         address: addressVal,
-        item: itemVal,
-        kg: kgVal,
-        price: priceVal,
-        delivery: deliveryVal,
-        total: Number.isInteger(totalVal) ? totalVal : Number(totalVal.toFixed(2)),
+        item: itemSummary,
+        kg: totalKg,
+        redKg: formatNumber(kgRed),
+        redPrice: formatNumber(priceRed),
+        whiteKg: formatNumber(kgWhite),
+        whitePrice: formatNumber(priceWhite),
+        price: kgRed > 0 && kgWhite === 0 ? formatNumber(priceRed) : (kgWhite > 0 && kgRed === 0 ? formatNumber(priceWhite) : "تێکەڵ"),
+        delivery: formatNumber(deliveryVal),
+        total: totalVal,
         createdBy: currentUser.username
       };
 
@@ -705,10 +762,29 @@
       document.getElementById("name").value = r.name || "";
       document.getElementById("phone").value = r.phone || "";
       document.getElementById("address").value = r.address || "";
-      document.getElementById("item").value = r.item || "ماسی گۆشت سوور";
-      document.getElementById("kg").value = r.kg != null ? r.kg : "";
-      document.getElementById("price").value = r.price != null ? r.price : "12000";
-      document.getElementById("delivery").value = r.delivery != null ? r.delivery : "";
+
+      if (r.redKg != null || r.whiteKg != null) {
+        document.getElementById("kg-red").value = r.redKg > 0 ? r.redKg : "";
+        document.getElementById("price-red").value = r.redPrice != null ? r.redPrice : "12000";
+        document.getElementById("kg-white").value = r.whiteKg > 0 ? r.whiteKg : "";
+        document.getElementById("price-white").value = r.whitePrice != null ? r.whitePrice : "8500";
+      } else {
+        var oldKg = parseFloat(r.kg) || 0;
+        var oldPrice = parseFloat(r.price) || 12000;
+        if (r.item === "ماسی گۆشت سپی") {
+          document.getElementById("kg-red").value = "";
+          document.getElementById("price-red").value = "12000";
+          document.getElementById("kg-white").value = oldKg > 0 ? oldKg : "";
+          document.getElementById("price-white").value = oldPrice || "8500";
+        } else {
+          document.getElementById("kg-red").value = oldKg > 0 ? oldKg : "";
+          document.getElementById("price-red").value = oldPrice || "12000";
+          document.getElementById("kg-white").value = "";
+          document.getElementById("price-white").value = "8500";
+        }
+      }
+
+      document.getElementById("delivery").value = r.delivery != null && r.delivery > 0 ? r.delivery : "";
       aiCalculateTotal();
 
       document.getElementById("form-title").textContent = "دەستکاریکردنی تۆمار";
@@ -735,6 +811,17 @@
       resetForm();
     }
 
+    function getBreakdownHtml(r) {
+      var parts = [];
+      if (r.redKg > 0) {
+        parts.push("سوور: " + escapeHtml(r.redKg) + " کیلۆ × " + escapeHtml(r.redPrice || 12000));
+      }
+      if (r.whiteKg > 0) {
+        parts.push("سپی: " + escapeHtml(r.whiteKg) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500));
+      }
+      return parts.length > 0 ? "<span class='sub-detail'>" + parts.join(" | ") + "</span>" : "";
+    }
+
     function renderTable() {
       var tbody = document.getElementById("rows");
       var html = "";
@@ -753,14 +840,19 @@
           actionButtons += "<button type='button' class='btn-delete' onclick='deleteRecordById(\"" + safeId + "\")'>سڕینەوە</button>";
         }
 
+        var breakdown = getBreakdownHtml(r);
+        var priceDisplay = (r.redKg > 0 && r.whiteKg > 0)
+          ? ("سوور: " + escapeHtml(r.redPrice || 12000) + "<br>سپی: " + escapeHtml(r.whitePrice || 8500))
+          : escapeHtml(r.price != null ? r.price : 0);
+
         html += "<tr>" +
           "<td>" + escapeHtml(r.date || "") + "</td>" +
           "<td>" + escapeHtml(r.name || "") + "</td>" +
           "<td>" + escapeHtml(r.phone || "") + "</td>" +
           "<td>" + escapeHtml(r.address || "") + "</td>" +
-          "<td>" + escapeHtml(r.item || "") + "</td>" +
+          "<td>" + escapeHtml(r.item || "") + breakdown + "</td>" +
           "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
-          "<td>" + escapeHtml(r.price != null ? r.price : 0) + "</td>" +
+          "<td>" + priceDisplay + "</td>" +
           "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
           "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
           "<td><div class='actions'>" + actionButtons + "</div></td>" +
@@ -778,15 +870,28 @@
       var r = records.find(function(item) { return item.id === docId; });
       if (!r) return;
 
+      var detailsHtml = "";
+      if (r.redKg > 0 || r.whiteKg > 0) {
+        if (r.redKg > 0) {
+          detailsHtml += "<p><strong>ماسی گۆشت سوور:</strong> " + escapeHtml(r.redKg) + " کیلۆ × " + escapeHtml(r.redPrice || 12000) + " = " + escapeHtml(formatNumber((r.redKg || 0) * (r.redPrice || 12000))) + "</p>";
+        }
+        if (r.whiteKg > 0) {
+          detailsHtml += "<p><strong>ماسی گۆشت سپی:</strong> " + escapeHtml(r.whiteKg) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500) + " = " + escapeHtml(formatNumber((r.whiteKg || 0) * (r.whitePrice || 8500))) + "</p>";
+        }
+      } else {
+        detailsHtml += "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
+          "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
+          "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>";
+      }
+
       document.getElementById("receipt").innerHTML =
         "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
         "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
         "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
         "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
         "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
-        "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
-        "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
-        "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>" +
+        "<hr />" +
+        detailsHtml +
         "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
         "<hr />" +
         "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
