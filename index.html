@@ -403,6 +403,17 @@
       margin-bottom: 10px;
     }
 
+    .stock-hint-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
     .field-group {
       display: flex;
       flex-direction: column;
@@ -482,6 +493,19 @@
     }
 
     .btn-add:hover { background-color: #334155; }
+
+    .btn-secondary {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background-color: #0369a1; }
 
     .btn-cancel {
       background-color: #e2e8f0;
@@ -673,7 +697,8 @@
     }
 
     #users-section table,
-    #expenses-section table {
+    #expenses-section table,
+    #stock-section table {
       min-width: 720px;
     }
 
@@ -890,6 +915,7 @@
             <button type="button" class="drawer-item" data-section-tab="dashboard" id="tab-dashboard">داژبۆرد</button>
             <button type="button" class="drawer-item active" data-section-tab="entry" id="tab-entry">بەشی داخڵکردن</button>
             <button type="button" class="drawer-item" data-section-tab="records" id="tab-records">بەشی تۆمارەکان</button>
+            <button type="button" class="drawer-item" data-section-tab="stock" id="tab-stock">بەشی مەخزەن و کیلۆ</button>
             <button type="button" class="drawer-item" data-section-tab="payment" id="tab-payment">بەشی پەیمێنت</button>
             <button type="button" class="drawer-item" data-section-tab="expenses" id="tab-expenses">بەشی مەسروفات</button>
             <button type="button" class="drawer-item" data-section-tab="users" id="tab-users">بەڕێوەبردنی ئەکاوەنتەکان</button>
@@ -920,8 +946,8 @@
           </div>
 
           <div class="kpi-card green">
-            <div class="kpi-title">کۆی کیلۆی ماسی</div>
-            <div class="kpi-value" id="dash-total-kg">0</div>
+            <div class="kpi-title">ماوەی کیلۆ لە مەخزەن</div>
+            <div class="kpi-value" id="dash-total-kg">0 کیلۆ</div>
             <div class="kpi-sub" id="dash-kg-breakdown">سوور: 0 | سپی: 0</div>
           </div>
 
@@ -982,6 +1008,11 @@
 
       <div id="form-card" class="card" data-page-section="entry">
         <h2 id="form-title">بەشی داخڵکردن — تۆمارکردنی کاڵا</h2>
+
+        <div class="stock-hint-box" id="entry-stock-banner">
+          ماوەی مەخزەن: ماسی سوور = 0 کیلۆ | ماسی سپی = 0 کیلۆ (بە هەر فرۆشتنێک ڕاستەوخۆ کەم دەبێتەوە)
+        </div>
+
         <div class="grid">
           <div class="field-group">
             <label>ناو</label>
@@ -1004,7 +1035,7 @@
           <div class="grid-2">
             <div class="field-group">
               <label>کیلۆی ماسی گۆشت سوور</label>
-              <input id="kg-red" type="number" step="0.01" min="0" placeholder="بۆ نموونە 2.5" oninput="aiCalculateTotal()" />
+              <input id="kg-red" type="number" step="0.01" min="0" placeholder="بۆ نموونە 2 یان 10" oninput="aiCalculateTotal()" />
             </div>
 
             <div class="field-group">
@@ -1057,6 +1088,71 @@
         <div class="btn-row">
           <button id="submit-btn" type="button" class="btn-add" onclick="saveRecord()">زیادکردن بۆ لیست (لە چاوەڕوانیدایە)</button>
           <button id="cancel-btn" type="button" class="btn-cancel" onclick="cancelEdit()">پاشگەزبوونەوە</button>
+        </div>
+      </div>
+
+      <div id="stock-section" class="card" data-page-section="stock" style="display: none;">
+        <h2>بەشی مەخزەن و کیلۆی کاڵاکان (یەکسانی و کەمکردنەوەی ئۆتۆماتیک)</h2>
+
+        <div class="payment-summary">
+          <div class="payment-stat paid-box">
+            <div class="stat-label">ماوەی ماسی گۆشت سوور لە مەخزەن</div>
+            <div class="stat-val" id="stock-rem-red">0 کیلۆ</div>
+            <div class="sub-detail" id="stock-sub-red">کۆی تۆمارکراو: 0 | فرۆشراو: 0</div>
+          </div>
+
+          <div class="payment-stat">
+            <div class="stat-label">ماوەی ماسی گۆشت سپی لە مەخزەن</div>
+            <div class="stat-val" id="stock-rem-white">0 کیلۆ</div>
+            <div class="sub-detail" id="stock-sub-white">کۆی تۆمارکراو: 0 | فرۆشراو: 0</div>
+          </div>
+
+          <div class="payment-stat unpaid-box">
+            <div class="stat-label">کۆی گشتی کیلۆی ماوە</div>
+            <div class="stat-val" id="stock-rem-total">0 کیلۆ</div>
+            <div class="sub-detail" id="stock-sub-total">کۆی فرۆشراو: 0 کیلۆ</div>
+          </div>
+        </div>
+
+        <div class="fish-section" style="margin-top: 0; margin-bottom: 18px;">
+          <div class="fish-section-title">داخڵکردن یان زیادکردنی بڕی کیلۆی کاڵا بۆ مەخزەن (بۆ نموونە: 900 کیلۆ)</div>
+          <div class="grid">
+            <div class="field-group">
+              <label for="stock-input-red">کیلۆی ماسی گۆشت سوور</label>
+              <input id="stock-input-red" type="number" step="0.01" min="0" placeholder="بۆ نموونە: 900" />
+            </div>
+
+            <div class="field-group">
+              <label for="stock-input-white">کیلۆی ماسی گۆشت سپی</label>
+              <input id="stock-input-white" type="number" step="0.01" min="0" placeholder="بۆ نموونە: 500" />
+            </div>
+
+            <div class="field-group">
+              <label for="stock-input-note">تێبینی / سەرچاوە (ئارەزوومەندانە)</label>
+              <input id="stock-input-note" type="text" placeholder="بۆ نموونە: وەجبەی نوێی حەوز" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 14px; flex-wrap: wrap;">
+            <button type="button" class="btn-add" onclick="addToStockPool()">زیادکردن بۆ سەر کۆی کیلۆی مەخزەن (+)</button>
+            <button type="button" class="btn-secondary" onclick="setStockPoolExact()">دانانی کۆی کیلۆ بە شێوەی ڕاستەوخۆ (=)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>بەروار و کات</th>
+                <th>جۆری کردار</th>
+                <th>زیادکراو / دانراو (سوور)</th>
+                <th>زیادکراو / دانراو (سپی)</th>
+                <th>تێبینی</th>
+                <th>تۆمارکراو لەلایەن</th>
+              </tr>
+            </thead>
+            <tbody id="stock-history-rows"></tbody>
+          </table>
         </div>
       </div>
 
@@ -1294,6 +1390,7 @@
     var unsubscribeOrders = null;
     var unsubscribeUsers = null;
     var unsubscribeExpenses = null;
+    var unsubscribeStock = null;
 
     function initFirebaseSafe() {
       try {
@@ -1336,6 +1433,11 @@
     var editDocId = null;
     var records = [];
     var expenses = [];
+    var stockHistory = [];
+    var stockPool = {
+      redInitialKg: 0,
+      whiteInitialKg: 0
+    };
     var selectedDayPage = "ALL";
     var selectedStatusFilter = "ALL";
     var activeSection = "dashboard";
@@ -1363,6 +1465,10 @@
 
     function canManageExpenses(role) {
       return role === "manager" || role === "accountant";
+    }
+
+    function canManageStock(role) {
+      return role === "manager" || role === "entry" || role === "accountant";
     }
 
     function getAllAccountsMap() {
@@ -1418,6 +1524,16 @@
       return y + "-" + m + "-" + d;
     }
 
+    function formatTimestampDateTime(ts) {
+      var d = new Date(ts || Date.now());
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      var hh = String(d.getHours()).padStart(2, "0");
+      var mm = String(d.getMinutes()).padStart(2, "0");
+      return y + "-" + m + "-" + day + " " + hh + ":" + mm;
+    }
+
     function normalizeStatus(status) {
       if (status === "on_way" || status === "delivered" || status === "not_delivered" || status === "pending") {
         return status;
@@ -1427,6 +1543,235 @@
 
     function normalizePaymentStatus(paymentStatus) {
       return paymentStatus === "paid" ? "paid" : "unpaid";
+    }
+
+    function getOrderKgBreakdown(r) {
+      if (!r) return { red: 0, white: 0, total: 0 };
+      if (r.redKg != null || r.whiteKg != null) {
+        var rk = parseFloat(r.redKg) || 0;
+        var wk = parseFloat(r.whiteKg) || 0;
+        return {
+          red: formatNumber(rk),
+          white: formatNumber(wk),
+          total: formatNumber(rk + wk)
+        };
+      }
+      var oldKg = parseFloat(r.kg) || 0;
+      if (r.item === "ماسی گۆشت سپی") {
+        return { red: 0, white: formatNumber(oldKg), total: formatNumber(oldKg) };
+      }
+      return { red: formatNumber(oldKg), white: 0, total: formatNumber(oldKg) };
+    }
+
+    function computeStockMetrics() {
+      var soldRed = 0;
+      var soldWhite = 0;
+
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var st = normalizeStatus(r.status);
+        if (st === "not_delivered") continue;
+        var bk = getOrderKgBreakdown(r);
+        soldRed += bk.red;
+        soldWhite += bk.white;
+      }
+
+      var initRed = parseFloat(stockPool.redInitialKg) || 0;
+      var initWhite = parseFloat(stockPool.whiteInitialKg) || 0;
+      var remRed = initRed - soldRed;
+      var remWhite = initWhite - soldWhite;
+
+      return {
+        initialRed: formatNumber(initRed),
+        initialWhite: formatNumber(initWhite),
+        soldRed: formatNumber(soldRed),
+        soldWhite: formatNumber(soldWhite),
+        soldTotal: formatNumber(soldRed + soldWhite),
+        remainingRed: formatNumber(remRed),
+        remainingWhite: formatNumber(remWhite),
+        remainingTotal: formatNumber(remRed + remWhite)
+      };
+    }
+
+    function updateStockUI() {
+      var m = computeStockMetrics();
+
+      var remRedEl = document.getElementById("stock-rem-red");
+      var remWhiteEl = document.getElementById("stock-rem-white");
+      var remTotalEl = document.getElementById("stock-rem-total");
+      var subRedEl = document.getElementById("stock-sub-red");
+      var subWhiteEl = document.getElementById("stock-sub-white");
+      var subTotalEl = document.getElementById("stock-sub-total");
+
+      if (remRedEl) remRedEl.textContent = m.remainingRed + " کیلۆ";
+      if (remWhiteEl) remWhiteEl.textContent = m.remainingWhite + " کیلۆ";
+      if (remTotalEl) remTotalEl.textContent = m.remainingTotal + " کیلۆ";
+      if (subRedEl) subRedEl.textContent = "کۆی تۆمارکراو: " + m.initialRed + " | فرۆشراو: " + m.soldRed;
+      if (subWhiteEl) subWhiteEl.textContent = "کۆی تۆمارکراو: " + m.initialWhite + " | فرۆشراو: " + m.soldWhite;
+      if (subTotalEl) subTotalEl.textContent = "کۆی فرۆشراو: " + m.soldTotal + " کیلۆ";
+
+      var bannerEl = document.getElementById("entry-stock-banner");
+      if (bannerEl) {
+        bannerEl.textContent = "ماوەی مەخزەن: ماسی سوور = " + m.remainingRed + " کیلۆ | ماسی سپی = " + m.remainingWhite + " کیلۆ (بە هەر فرۆشتنێک ڕاستەوخۆ کەم دەبێتەوە)";
+      }
+
+      var histTbody = document.getElementById("stock-history-rows");
+      if (histTbody) {
+        var hHtml = "";
+        for (var i = 0; i < stockHistory.length; i++) {
+          var h = stockHistory[i];
+          var dtLabel = h.createdAt ? formatTimestampDateTime(h.createdAt) : (h.date || "");
+          hHtml += "<tr>" +
+            "<td>" + escapeHtml(dtLabel) + "</td>" +
+            "<td>" + escapeHtml(h.actionLabel || "زیادکردن") + "</td>" +
+            "<td><strong>" + escapeHtml(formatNumber(h.redAmount || 0)) + " کیلۆ</strong></td>" +
+            "<td><strong>" + escapeHtml(formatNumber(h.whiteAmount || 0)) + " کیلۆ</strong></td>" +
+            "<td>" + escapeHtml(h.note || "—") + "</td>" +
+            "<td>" + escapeHtml(h.createdBy || "") + "</td>" +
+          "</tr>";
+        }
+        if (stockHistory.length === 0) {
+          hHtml = "<tr><td colspan='6' style='text-align:center; color:#64748b; padding:18px;'>هیچ تۆمارێکی مەخزەن نییە؛ لە سەرەوە بڕی کیلۆ بنووسە</td></tr>";
+        }
+        histTbody.innerHTML = hHtml;
+      }
+    }
+
+    function persistStockPool(newRedInit, newWhiteInit, actionType, deltaRed, deltaWhite, noteVal) {
+      var safeRed = formatNumber(newRedInit);
+      var safeWhite = formatNumber(newWhiteInit);
+      var uname = currentUser ? currentUser.username : "system";
+      var nowTs = Date.now();
+
+      var logItem = {
+        date: getTodayDate(),
+        createdAt: nowTs,
+        createdBy: uname,
+        actionType: actionType,
+        actionLabel: actionType === "set" ? "دانانی کۆی گشتی (=)" : "زیادکردن بۆ کۆ (+)",
+        redAmount: formatNumber(deltaRed),
+        whiteAmount: formatNumber(deltaWhite),
+        note: noteVal || ""
+      };
+
+      function applyLocal() {
+        stockPool.redInitialKg = safeRed;
+        stockPool.whiteInitialKg = safeWhite;
+        stockHistory.unshift(Object.assign({ id: "local_st_" + nowTs }, logItem));
+        updateStockUI();
+        renderDashboard();
+      }
+
+      if (!isCloudReady || !db) initFirebaseSafe();
+
+      if (isCloudReady && db) {
+        db.collection("stock").doc("main").set({
+          redInitialKg: safeRed,
+          whiteInitialKg: safeWhite,
+          updatedAt: nowTs,
+          updatedBy: uname
+        }, { merge: true }).then(function() {
+          return db.collection("stock_logs").add(logItem);
+        }).then(function() {
+          updateStockUI();
+          renderDashboard();
+        }).catch(function(err) {
+          alert("هەڵە لە پاشەکەوتکردنی کیلۆی مەخزەن: " + err.message);
+        });
+      } else {
+        applyLocal();
+      }
+    }
+
+    function addToStockPool() {
+      if (!currentUser || !canManageStock(currentUser.role)) {
+        alert("دەسەڵاتی زیادکردنی کیلۆ بۆ مەخزەن نییە");
+        return;
+      }
+      var addRed = parseFloat(document.getElementById("stock-input-red").value) || 0;
+      var addWhite = parseFloat(document.getElementById("stock-input-white").value) || 0;
+      var noteVal = String(document.getElementById("stock-input-note").value || "").trim();
+
+      if (addRed < 0 || addWhite < 0) {
+        alert("بڕی کیلۆ نابێت سالب بێت");
+        return;
+      }
+      if (addRed === 0 && addWhite === 0) {
+        alert("تکایە کیلۆی ماسی سوور یان سپی بنووسە (بۆ نموونە: 900)");
+        return;
+      }
+
+      var nextRed = (parseFloat(stockPool.redInitialKg) || 0) + addRed;
+      var nextWhite = (parseFloat(stockPool.whiteInitialKg) || 0) + addWhite;
+
+      persistStockPool(nextRed, nextWhite, "add", addRed, addWhite, noteVal);
+      document.getElementById("stock-input-red").value = "";
+      document.getElementById("stock-input-white").value = "";
+      document.getElementById("stock-input-note").value = "";
+    }
+
+    function setStockPoolExact() {
+      if (!currentUser || !canManageStock(currentUser.role)) {
+        alert("دەسەڵاتی دەستکاری کیلۆی مەخزەن نییە");
+        return;
+      }
+      var redRaw = document.getElementById("stock-input-red").value;
+      var whiteRaw = document.getElementById("stock-input-white").value;
+      var noteVal = String(document.getElementById("stock-input-note").value || "").trim();
+
+      if (redRaw === "" && whiteRaw === "") {
+        alert("تکایە بڕی کیلۆ بنووسە بۆ دانانی کۆی سەرەتایی");
+        return;
+      }
+
+      var setRed = redRaw === "" ? (parseFloat(stockPool.redInitialKg) || 0) : (parseFloat(redRaw) || 0);
+      var setWhite = whiteRaw === "" ? (parseFloat(stockPool.whiteInitialKg) || 0) : (parseFloat(whiteRaw) || 0);
+
+      if (setRed < 0 || setWhite < 0) {
+        alert("بڕی کیلۆ نابێت سالب بێت");
+        return;
+      }
+
+      persistStockPool(setRed, setWhite, "set", setRed, setWhite, noteVal);
+      document.getElementById("stock-input-red").value = "";
+      document.getElementById("stock-input-white").value = "";
+      document.getElementById("stock-input-note").value = "";
+    }
+
+    function startStockSync() {
+      if (!isCloudReady || !db) initFirebaseSafe();
+      if (!isCloudReady || !db) {
+        updateStockUI();
+        return;
+      }
+
+      if (typeof unsubscribeStock === "function") {
+        unsubscribeStock();
+      }
+
+      db.collection("stock").doc("main").onSnapshot(function(doc) {
+        if (doc.exists) {
+          var d = doc.data() || {};
+          stockPool.redInitialKg = parseFloat(d.redInitialKg) || 0;
+          stockPool.whiteInitialKg = parseFloat(d.whiteInitialKg) || 0;
+        }
+        updateStockUI();
+        renderDashboard();
+      }, function(err) {
+        console.error("Stock doc error:", err);
+      });
+
+      unsubscribeStock = db.collection("stock_logs").orderBy("createdAt", "desc").onSnapshot(function(snap) {
+        stockHistory = [];
+        snap.forEach(function(doc) {
+          var item = doc.data() || {};
+          item.id = doc.id;
+          stockHistory.push(item);
+        });
+        updateStockUI();
+      }, function(err) {
+        console.error("Stock logs error:", err);
+      });
     }
 
     function getStatusBadgeHtml(status) {
@@ -1461,16 +1806,19 @@
       var canEnter = role === "manager" || role === "entry";
       var canPay = canManagePayments(role);
       var canExp = canManageExpenses(role);
+      var canStock = canManageStock(role);
       var canManagerOnly = role === "manager";
 
       document.getElementById("tab-dashboard").style.display = "block";
       document.getElementById("tab-entry").style.display = canEnter ? "block" : "none";
       document.getElementById("tab-records").style.display = "block";
+      document.getElementById("tab-stock").style.display = canStock ? "block" : "none";
       document.getElementById("tab-payment").style.display = canPay ? "block" : "none";
       document.getElementById("tab-expenses").style.display = canExp ? "block" : "none";
       document.getElementById("tab-users").style.display = canManagerOnly ? "block" : "none";
 
       if (activeSection === "entry" && !canEnter) activeSection = "dashboard";
+      if (activeSection === "stock" && !canStock) activeSection = "dashboard";
       if (activeSection === "payment" && !canPay) activeSection = "dashboard";
       if (activeSection === "expenses" && !canExp) activeSection = "dashboard";
       if (activeSection === "users" && !canManagerOnly) activeSection = "dashboard";
@@ -1484,6 +1832,7 @@
       document.getElementById("dashboard-section").style.display = activeSection === "dashboard" ? "block" : "none";
       document.getElementById("form-card").style.display = (activeSection === "entry" && canEnter) ? "block" : "none";
       document.getElementById("records-section").style.display = activeSection === "records" ? "block" : "none";
+      document.getElementById("stock-section").style.display = (activeSection === "stock" && canStock) ? "block" : "none";
       document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canPay) ? "block" : "none";
       document.getElementById("expenses-section").style.display = (activeSection === "expenses" && canExp) ? "block" : "none";
       document.getElementById("users-section").style.display = (activeSection === "users" && canManagerOnly) ? "block" : "none";
@@ -1498,6 +1847,8 @@
       } else if (activeSection === "records") {
         renderDayTabs();
         renderTable();
+      } else if (activeSection === "stock") {
+        updateStockUI();
       } else if (activeSection === "payment") {
         renderManagerPaymentSection();
       } else if (activeSection === "expenses") {
@@ -1542,9 +1893,6 @@
       if (allBtn) allBtn.classList.toggle("active", selectedDayPage === "ALL");
 
       var totalOrders = scoped.length;
-      var totalKg = 0;
-      var redKgSum = 0;
-      var whiteKgSum = 0;
       var totalRevenue = 0;
       var totalDelivery = 0;
       var totalDiscount = 0;
@@ -1559,17 +1907,11 @@
 
       for (var i = 0; i < scoped.length; i++) {
         var r = scoped[i];
-        var kg = parseFloat(r.kg) || 0;
-        var rKg = parseFloat(r.redKg) || 0;
-        var wKg = parseFloat(r.whiteKg) || 0;
         var rev = parseFloat(r.total) || 0;
         var deliv = parseFloat(r.delivery) || 0;
         var disc = parseFloat(r.discount) || 0;
         var st = normalizeStatus(r.status);
 
-        totalKg += kg;
-        redKgSum += rKg;
-        whiteKgSum += wKg;
         totalRevenue += rev;
         totalDelivery += deliv;
         totalDiscount += disc;
@@ -1589,11 +1931,12 @@
       }
 
       var avgOrder = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+      var stockMetrics = computeStockMetrics();
 
       document.getElementById("dash-total-orders").textContent = totalOrders;
       document.getElementById("dash-orders-sub").textContent = "وەرگیراو: " + cDelivered + " | لە ڕێگا: " + cOnWay;
-      document.getElementById("dash-total-kg").textContent = formatNumber(totalKg) + " کیلۆ";
-      document.getElementById("dash-kg-breakdown").textContent = "سوور: " + formatNumber(redKgSum) + " | سپی: " + formatNumber(whiteKgSum);
+      document.getElementById("dash-total-kg").textContent = stockMetrics.remainingTotal + " کیلۆ";
+      document.getElementById("dash-kg-breakdown").textContent = "سوور: " + stockMetrics.remainingRed + " | سپی: " + stockMetrics.remainingWhite + " (فرۆشراو: " + stockMetrics.soldTotal + ")";
 
       document.getElementById("dash-total-revenue").textContent = hasFinance ? formatNumber(totalRevenue) : "***";
       document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + (hasFinance ? formatNumber(totalDelivery) : "***");
@@ -1917,6 +2260,7 @@
             renderTable();
             renderManagerPaymentSection();
             renderExpensesSection();
+            updateStockUI();
             renderDashboard();
           }
         }
@@ -1942,6 +2286,7 @@
 
       startUsersSync();
       startExpensesSync();
+      startStockSync();
 
       if (typeof unsubscribeOrders === "function") unsubscribeOrders();
 
@@ -1967,6 +2312,7 @@
         renderDayTabs();
         renderTable();
         renderManagerPaymentSection();
+        updateStockUI();
         renderDashboard();
       }, function(error) {
         console.error("Firestore snapshot error:", error);
@@ -2049,6 +2395,7 @@
       renderManagerPaymentSection();
       renderExpensesSection();
       renderUsersSection();
+      updateStockUI();
       renderDashboard();
 
       try {
@@ -2071,12 +2418,18 @@
         unsubscribeExpenses();
         unsubscribeExpenses = null;
       }
+      if (typeof unsubscribeStock === "function") {
+        unsubscribeStock();
+        unsubscribeStock = null;
+      }
       currentUser = null;
       editDocId = null;
       editingAccountKey = null;
       editingExpenseId = null;
       records = [];
       expenses = [];
+      stockHistory = [];
+      stockPool = { redInitialKg: 0, whiteInitialKg: 0 };
       selectedDayPage = "ALL";
       selectedStatusFilter = "ALL";
       activeSection = "dashboard";
@@ -2527,26 +2880,11 @@
       document.getElementById("phone").value = r.phone || "";
       document.getElementById("address").value = r.address || "";
 
-      if (r.redKg != null || r.whiteKg != null) {
-        document.getElementById("kg-red").value = r.redKg > 0 ? r.redKg : "";
-        document.getElementById("price-red").value = r.redPrice != null ? r.redPrice : "12000";
-        document.getElementById("kg-white").value = r.whiteKg > 0 ? r.whiteKg : "";
-        document.getElementById("price-white").value = r.whitePrice != null ? r.whitePrice : "8500";
-      } else {
-        var oldKg = parseFloat(r.kg) || 0;
-        var oldPrice = parseFloat(r.price) || 12000;
-        if (r.item === "ماسی گۆشت سپی") {
-          document.getElementById("kg-red").value = "";
-          document.getElementById("price-red").value = "12000";
-          document.getElementById("kg-white").value = oldKg > 0 ? oldKg : "";
-          document.getElementById("price-white").value = oldPrice || "8500";
-        } else {
-          document.getElementById("kg-red").value = oldKg > 0 ? oldKg : "";
-          document.getElementById("price-red").value = oldPrice || "12000";
-          document.getElementById("kg-white").value = "";
-          document.getElementById("price-white").value = "8500";
-        }
-      }
+      var bk = getOrderKgBreakdown(r);
+      document.getElementById("kg-red").value = bk.red > 0 ? bk.red : "";
+      document.getElementById("price-red").value = r.redPrice != null ? r.redPrice : (r.item !== "ماسی گۆشت سپی" && r.price && !isNaN(parseFloat(r.price)) ? r.price : "12000");
+      document.getElementById("kg-white").value = bk.white > 0 ? bk.white : "";
+      document.getElementById("price-white").value = r.whitePrice != null ? r.whitePrice : (r.item === "ماسی گۆشت سپی" && r.price && !isNaN(parseFloat(r.price)) ? r.price : "8500");
 
       document.getElementById("delivery").value = r.delivery != null && r.delivery > 0 ? r.delivery : "";
       document.getElementById("discount").value = r.discount != null && r.discount > 0 ? r.discount : "";
@@ -2578,9 +2916,10 @@
     }
 
     function getBreakdownHtml(r) {
+      var bk = getOrderKgBreakdown(r);
       var parts = [];
-      if (r.redKg > 0) parts.push("سوور: " + escapeHtml(r.redKg) + " کیلۆ × " + escapeHtml(r.redPrice || 12000));
-      if (r.whiteKg > 0) parts.push("سپی: " + escapeHtml(r.whiteKg) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500));
+      if (bk.red > 0) parts.push("سوور: " + escapeHtml(bk.red) + " کیلۆ × " + escapeHtml(r.redPrice || 12000));
+      if (bk.white > 0) parts.push("سپی: " + escapeHtml(bk.white) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500));
       return parts.length > 0 ? "<span class='sub-detail'>" + parts.join(" | ") + "</span>" : "";
     }
 
@@ -2688,205 +3027,4 @@
         }
         if (canDriverAction) {
           actionButtons += "<button type='button' class='btn-received' data-set-status='delivered' data-order-id='" + safeId + "'>وەرگیرا</button>";
-          actionButtons += "<button type='button' class='btn-not-received' data-set-status='not_delivered' data-order-id='" + safeId + "'>وەرنەگیرا</button>";
-        }
-        if (canPayAction && st === "delivered") {
-          actionButtons += "<button type='button' class='btn-payment' data-set-payment='paid' data-order-id='" + safeId + "'>پەیمێنت</button>";
-          actionButtons += "<button type='button' class='btn-unpayment' data-set-payment='unpaid' data-order-id='" + safeId + "'>ئەن پەیمێنت</button>";
-        }
-        if (role !== "driver") {
-          actionButtons += "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
-        }
-        if (canManageOrEntry) {
-          actionButtons += "<button type='button' class='btn-edit' data-edit-id='" + safeId + "'>ئیدیت</button>";
-        }
-        if (canDelete) {
-          actionButtons += "<button type='button' class='btn-delete' data-delete-id='" + safeId + "'>سڕینەوە</button>";
-        }
-
-        var breakdown = getBreakdownHtml(r);
-        var priceDisplay = (r.redKg > 0 && r.whiteKg > 0)
-          ? ("سوور: " + escapeHtml(r.redPrice || 12000) + "<br>سپی: " + escapeHtml(r.whitePrice || 8500))
-          : escapeHtml(r.price != null ? r.price : 0);
-
-        var paySubHtml = st === "delivered"
-          ? "<div style='margin-top:4px;'>" + getPaymentBadgeHtml(pStatus) + "</div>"
-          : "";
-
-        html += "<tr>" +
-          "<td>" + escapeHtml(r.date || "") + "</td>" +
-          "<td>" + escapeHtml(r.name || "") + "</td>" +
-          "<td>" + escapeHtml(r.phone || "") + "</td>" +
-          "<td>" + escapeHtml(r.address || "") + "</td>" +
-          "<td>" + escapeHtml(r.item || "") + breakdown + "</td>" +
-          "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
-          "<td>" + priceDisplay + "</td>" +
-          "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
-          "<td>" + escapeHtml(r.discount != null ? r.discount : 0) + "</td>" +
-          "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
-          "<td>" + getStatusBadgeHtml(st) + paySubHtml + "</td>" +
-          "<td><div class='actions'>" + actionButtons + "</div></td>" +
-        "</tr>";
-      }
-
-      if (visibleRecords.length === 0) {
-        html = "<tr><td colspan='12' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم بەشەدا</td></tr>";
-      }
-
-      tbody.innerHTML = html;
-    }
-
-    function printOneById(docId) {
-      var r = records.find(function(item) { return item.id === docId; });
-      if (!r) {
-        alert("تۆمارەکە نەدۆزرایەوە بۆ پرێنتکردن.");
-        return;
-      }
-
-      var detailsHtml = "";
-      if (r.redKg > 0 || r.whiteKg > 0) {
-        if (r.redKg > 0) {
-          detailsHtml += "<p><strong>ماسی گۆشت سوور:</strong> " + escapeHtml(r.redKg) + " کیلۆ × " + escapeHtml(r.redPrice || 12000) + " = " + escapeHtml(formatNumber((r.redKg || 0) * (r.redPrice || 12000))) + "</p>";
-        }
-        if (r.whiteKg > 0) {
-          detailsHtml += "<p><strong>ماسی گۆشت سپی:</strong> " + escapeHtml(r.whiteKg) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500) + " = " + escapeHtml(formatNumber((r.whiteKg || 0) * (r.whitePrice || 8500))) + "</p>";
-        }
-      } else {
-        detailsHtml += "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
-          "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
-          "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>";
-      }
-
-      var discountVal = parseFloat(r.discount) || 0;
-      var logoUrl = new URL("logo.png", window.location.href).href;
-
-      var receiptHtml =
-        "<!DOCTYPE html><html lang='ckb' dir='rtl'><head><meta charset='UTF-8' /><title>پسوولە</title>" +
-        "<style>" +
-        "body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;color:#000;background:#fff;}" +
-        ".box{border:2px solid #000;padding:20px;max-width:440px;margin:0 auto;}" +
-        ".logo{text-align:center;border-bottom:1.5px dashed #000;padding-bottom:10px;margin-bottom:14px;}" +
-        ".logo img{max-width:70px;height:auto;display:block;margin:0 auto;}" +
-        "p{margin:6px 0;font-size:14px;}" +
-        "hr{border:0;border-top:1px dashed #000;margin:10px 0;}" +
-        ".total{font-size:18px;font-weight:800;}" +
-        "@media print{body{padding:0;}.box{border:none;max-width:100%;}}" +
-        "</style></head><body><div class='box'>" +
-        "<div class='logo'><img src='" + escapeHtml(logoUrl) + "' alt='Logo' onload='window.focus();window.print();' onerror='this.parentNode.style.display=\"none\";window.focus();window.print();' /></div>" +
-        "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
-        "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
-        "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
-        "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
-        "<hr />" +
-        detailsHtml +
-        "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
-        "<p><strong>دیسکاوەنت:</strong> " + escapeHtml(formatNumber(discountVal)) + "</p>" +
-        "<hr />" +
-        "<p class='total'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>" +
-        "</div></body></html>";
-
-      var printWin = window.open("", "_blank", "width=500,height=650");
-      if (printWin) {
-        printWin.document.open();
-        printWin.document.write(receiptHtml);
-        printWin.document.close();
-        setTimeout(function() {
-          try {
-            if (!printWin.closed) {
-              printWin.focus();
-              printWin.print();
-            }
-          } catch (e) {}
-        }, 120);
-      } else {
-        var receiptEl = document.getElementById("receipt");
-        receiptEl.innerHTML =
-          "<div class='receipt-logo'><img src='logo.png' alt='Logo' onerror=\"this.parentNode.style.display='none'\" /></div>" +
-          "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
-          "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
-          "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
-          "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
-          "<hr />" + detailsHtml +
-          "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
-          "<p><strong>دیسکاوەنت:</strong> " + escapeHtml(formatNumber(discountVal)) + "</p>" +
-          "<hr />" +
-          "<p style='font-size:18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
-        receiptEl.style.display = "block";
-        window.print();
-        receiptEl.style.display = "none";
-      }
-    }
-
-    document.addEventListener("change", function(e) {
-      var roleSelect = e.target.closest("[data-role-select]");
-      if (roleSelect) {
-        changeUserRole(roleSelect.getAttribute("data-role-select"), roleSelect.value);
-      }
-    });
-
-    document.addEventListener("click", function(e) {
-      if (!e.target.closest(".top-left-controls")) closeDrawerMenu();
-
-      var sectionBtn = e.target.closest("[data-section-tab]");
-      if (sectionBtn) {
-        selectSection(sectionBtn.getAttribute("data-section-tab"));
-        return;
-      }
-      var dayBtn = e.target.closest("[data-day-page]");
-      if (dayBtn) {
-        selectDayPage(dayBtn.getAttribute("data-day-page"));
-        return;
-      }
-      var statusFilterBtn = e.target.closest("[data-status-filter]");
-      if (statusFilterBtn) {
-        selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
-        return;
-      }
-      var setStatusBtn = e.target.closest("[data-set-status]");
-      if (setStatusBtn) {
-        updateOrderStatus(setStatusBtn.getAttribute("data-order-id"), setStatusBtn.getAttribute("data-set-status"));
-        return;
-      }
-      var setPaymentBtn = e.target.closest("[data-set-payment]");
-      if (setPaymentBtn) {
-        updatePaymentStatus(setPaymentBtn.getAttribute("data-order-id"), setPaymentBtn.getAttribute("data-set-payment"));
-        return;
-      }
-      var printBtn = e.target.closest("[data-print-id]");
-      if (printBtn) {
-        printOneById(printBtn.getAttribute("data-print-id"));
-        return;
-      }
-      var editBtn = e.target.closest("[data-edit-id]");
-      if (editBtn) {
-        editRecordById(editBtn.getAttribute("data-edit-id"));
-        return;
-      }
-      var deleteBtn = e.target.closest("[data-delete-id]");
-      if (deleteBtn) {
-        deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
-        return;
-      }
-      var editExpenseBtn = e.target.closest("[data-edit-expense]");
-      if (editExpenseBtn) {
-        editExpenseById(editExpenseBtn.getAttribute("data-edit-expense"));
-        return;
-      }
-      var deleteExpenseBtn = e.target.closest("[data-delete-expense]");
-      if (deleteExpenseBtn) {
-        deleteExpenseById(deleteExpenseBtn.getAttribute("data-delete-expense"));
-        return;
-      }
-      var editUserBtn = e.target.closest("[data-edit-user]");
-      if (editUserBtn) {
-        editAccountByKey(editUserBtn.getAttribute("data-edit-user"));
-        return;
-      }
-      var deleteUserBtn = e.target.closest("[data-delete-user]");
-      if (deleteUserBtn) {
-        deleteUserAccount(deleteUserBtn.getAttribute("data-delete-user"));
-      }
-    });
-  </script>
-</body>
-</html>
+          actionButtons += "<button type='button' class='btn-not-received' data-set-status='not_delivered' data
