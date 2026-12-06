@@ -10,7 +10,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 24px auto;
       padding: 16px;
     }
@@ -275,7 +275,7 @@
       display: none;
     }
 
-    .day-toolbar {
+    .day-toolbar, .status-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -285,17 +285,17 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 12px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .day-tabs {
+    .day-tabs, .status-tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
     }
 
-    .day-tab {
+    .day-tab, .status-tab {
       background: #ffffff;
       color: #0f172a;
       border: 1.5px solid #cbd5e1;
@@ -306,12 +306,12 @@
       cursor: pointer;
     }
 
-    .day-tab:hover {
+    .day-tab:hover, .status-tab:hover {
       border-color: #0284c7;
       color: #0369a1;
     }
 
-    .day-tab.active {
+    .day-tab.active, .status-tab.active {
       background: #0284c7;
       color: #ffffff;
       border-color: #0284c7;
@@ -346,6 +346,39 @@
       color: #0369a1;
     }
 
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .status-on-way {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .status-delivered {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .status-not-delivered {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -354,7 +387,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 10px;
-      min-width: 820px;
+      min-width: 940px;
     }
 
     th {
@@ -380,6 +413,45 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+
+    .btn-on-way {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .btn-on-way:hover { background-color: #0369a1; }
+
+    .btn-received {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .btn-received:hover { background-color: #15803d; }
+
+    .btn-not-received {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .btn-not-received:hover { background-color: #b91c1c; }
 
     .btn-edit {
       background-color: #f59e0b;
@@ -469,7 +541,7 @@
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <div class="field-group">
           <label>ناوی بەکارهێنەر (Username)</label>
-          <input id="login-user" type="text" placeholder="بۆ نموونە: gharib" />
+          <input id="login-user" type="text" placeholder="بۆ نموونە: gharib یان driver" />
         </div>
         <div class="field-group">
           <label>تێپەڕەوشە (Password)</label>
@@ -556,7 +628,7 @@
         </div>
 
         <div class="btn-row">
-          <button id="submit-btn" type="button" class="btn-add" onclick="saveRecord()">زیادکردن بۆ لیست</button>
+          <button id="submit-btn" type="button" class="btn-add" onclick="saveRecord()">زیادکردن بۆ لیست (لە چاوەڕوانیدایە)</button>
           <button id="cancel-btn" type="button" class="btn-cancel" onclick="cancelEdit()">پاشگەزبوونەوە</button>
         </div>
       </div>
@@ -569,6 +641,16 @@
           <div class="day-picker-box">
             <label for="page-day-picker" style="margin:0;">کردنەوەی پەڕەی ڕۆژ:</label>
             <input id="page-day-picker" type="date" onchange="selectDayPage(this.value)" />
+          </div>
+        </div>
+
+        <div class="status-toolbar">
+          <div class="status-tabs" id="status-tabs">
+            <button type="button" class="status-tab active" data-status-filter="ALL">هەموو دۆخەکان</button>
+            <button type="button" class="status-tab" data-status-filter="pending">لە چاوەڕوانیدایە</button>
+            <button type="button" class="status-tab" data-status-filter="on_way">لە ڕێگایە</button>
+            <button type="button" class="status-tab" data-status-filter="delivered">وەرگیرا</button>
+            <button type="button" class="status-tab" data-status-filter="not_delivered">وەرنەگیرا</button>
           </div>
         </div>
 
@@ -587,6 +669,7 @@
                 <th>نرخ</th>
                 <th>نرخی دلیڤەری</th>
                 <th>کۆی گشتی</th>
+                <th>دۆخ</th>
                 <th>کردارەکان</th>
               </tr>
             </thead>
@@ -630,13 +713,15 @@
     var ACCOUNTS = {
       "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)" },
       "ahmed":  { pass: "Ah321", role: "entry",   label: "کارمەندی داخڵکردن و دەستکاری (Ahmed)" },
-      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)" }
+      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)" },
+      "driver": { pass: "D321",  role: "driver",  label: "شۆفێر / گەیاندن (driver)" }
     };
 
     var currentUser = null;
     var editDocId = null;
     var records = [];
     var selectedDayPage = "ALL";
+    var selectedStatusFilter = "ALL";
 
     function escapeHtml(value) {
       return String(value == null ? "" : value)
@@ -660,6 +745,27 @@
       return y + "-" + m + "-" + d;
     }
 
+    function normalizeStatus(status) {
+      if (status === "on_way" || status === "delivered" || status === "not_delivered" || status === "pending") {
+        return status;
+      }
+      return "pending";
+    }
+
+    function getStatusBadgeHtml(status) {
+      var st = normalizeStatus(status);
+      if (st === "on_way") {
+        return "<span class='status-badge status-on-way'>لە ڕێگایە</span>";
+      }
+      if (st === "delivered") {
+        return "<span class='status-badge status-delivered'>وەرگیرا</span>";
+      }
+      if (st === "not_delivered") {
+        return "<span class='status-badge status-not-delivered'>وەرنەگیرا</span>";
+      }
+      return "<span class='status-badge status-pending'>لە چاوەڕوانیدایە</span>";
+    }
+
     function selectDayPage(dayVal) {
       selectedDayPage = dayVal || "ALL";
       var picker = document.getElementById("page-day-picker");
@@ -671,6 +777,20 @@
         dateInput.value = selectedDayPage;
       }
       renderDayTabs();
+      renderTable();
+    }
+
+    function selectStatusFilter(statusVal) {
+      selectedStatusFilter = statusVal || "ALL";
+      var tabs = document.querySelectorAll("#status-tabs .status-tab");
+      for (var i = 0; i < tabs.length; i++) {
+        var tab = tabs[i];
+        if (tab.getAttribute("data-status-filter") === selectedStatusFilter) {
+          tab.classList.add("active");
+        } else {
+          tab.classList.remove("active");
+        }
+      }
       renderTable();
     }
 
@@ -727,6 +847,7 @@
         snapshot.forEach(function(doc) {
           var data = doc.data();
           data.id = doc.id;
+          data.status = normalizeStatus(data.status);
           records.push(data);
         });
         renderDayTabs();
@@ -759,11 +880,16 @@
       document.getElementById("app-section").style.display = "block";
       document.getElementById("current-role-badge").textContent = "ئەکاوەنت: " + currentUser.label;
 
-      if (currentUser.role === "viewer") {
-        document.getElementById("form-card").style.display = "none";
-      } else {
+      if (currentUser.role === "manager" || currentUser.role === "entry") {
         document.getElementById("form-card").style.display = "block";
+        selectStatusFilter("ALL");
         resetForm();
+      } else if (currentUser.role === "driver") {
+        document.getElementById("form-card").style.display = "none";
+        selectStatusFilter("on_way");
+      } else {
+        document.getElementById("form-card").style.display = "none";
+        selectStatusFilter("ALL");
       }
 
       startRealtimeSync();
@@ -780,6 +906,7 @@
       editDocId = null;
       records = [];
       selectedDayPage = "ALL";
+      selectedStatusFilter = "ALL";
       document.getElementById("login-pass").value = "";
       document.getElementById("app-section").style.display = "none";
       document.getElementById("login-section").style.display = "block";
@@ -816,12 +943,12 @@
 
       editDocId = null;
       document.getElementById("form-title").textContent = "تۆمارکردنی کاڵا";
-      document.getElementById("submit-btn").textContent = "زیادکردن بۆ لیست";
+      document.getElementById("submit-btn").textContent = "زیادکردن بۆ لیست (لە چاوەڕوانیدایە)";
       document.getElementById("cancel-btn").style.display = "none";
     }
 
     function saveRecord() {
-      if (!currentUser || currentUser.role === "viewer") return;
+      if (!currentUser || (currentUser.role !== "manager" && currentUser.role !== "entry")) return;
       if (!isCloudReady || !db) {
         alert("پەیوەندی بە داتابەیسەوە ئامادە نییە.");
         return;
@@ -873,6 +1000,7 @@
       };
 
       if (editDocId === null) {
+        payload.status = "pending";
         payload.createdAt = Date.now();
         db.collection("orders").add(payload).then(function() {
           resetForm();
@@ -888,8 +1016,37 @@
       }
     }
 
+    function updateOrderStatus(docId, nextStatus) {
+      if (!currentUser || !isCloudReady || !db) return;
+
+      var role = currentUser.role;
+      if (nextStatus === "on_way" && role !== "manager" && role !== "entry") {
+        alert("تەنیا مەنێجەر یان کارمەندی داخڵکردن دەتوانێت بیخاتە دۆخی لە ڕێگایە");
+        return;
+      }
+
+      if ((nextStatus === "delivered" || nextStatus === "not_delivered") && role !== "driver" && role !== "manager") {
+        alert("تەنیا شۆفێر یان مەنێجەر دەتوانێت دۆخی وەرگیرا / وەرنەگیرا دیاری بکات");
+        return;
+      }
+
+      var updateData = {
+        status: nextStatus,
+        statusUpdatedAt: Date.now(),
+        statusUpdatedBy: currentUser.username
+      };
+
+      if (role === "driver") {
+        updateData.driverName = currentUser.username;
+      }
+
+      db.collection("orders").doc(docId).update(updateData).catch(function(err) {
+        alert("هەڵە لە گۆڕینی دۆخ: " + err.message);
+      });
+    }
+
     function editRecordById(docId) {
-      if (!currentUser || currentUser.role === "viewer") return;
+      if (!currentUser || (currentUser.role !== "manager" && currentUser.role !== "entry")) return;
       var r = records.find(function(item) { return item.id === docId; });
       if (!r) return;
 
@@ -963,12 +1120,18 @@
       var summaryEl = document.getElementById("day-summary");
       var listTitleEl = document.getElementById("list-title");
       var html = "";
-      var canEdit = currentUser && (currentUser.role === "manager" || currentUser.role === "entry");
-      var canDelete = currentUser && currentUser.role === "manager";
 
-      var visibleRecords = selectedDayPage === "ALL"
-        ? records
-        : records.filter(function(item) { return item.date === selectedDayPage; });
+      var role = currentUser ? currentUser.role : null;
+      var canManageOrEntry = role === "manager" || role === "entry";
+      var canDelete = role === "manager";
+      var canDriverAction = role === "driver" || role === "manager";
+
+      var visibleRecords = records.filter(function(item) {
+        var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
+        var st = normalizeStatus(item.status);
+        var statusMatch = selectedStatusFilter === "ALL" || st === selectedStatusFilter;
+        return dayMatch && statusMatch;
+      });
 
       var sumKg = 0;
       var sumTotal = 0;
@@ -994,11 +1157,26 @@
       for (var i = 0; i < visibleRecords.length; i++) {
         var r = visibleRecords[i];
         var safeId = escapeHtml(r.id || "");
-        var actionButtons = "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
+        var st = normalizeStatus(r.status);
+        var actionButtons = "";
 
-        if (canEdit) {
-          actionButtons = "<button type='button' class='btn-edit' data-edit-id='" + safeId + "'>ئیدیت</button>" + actionButtons;
+        if (canManageOrEntry && st === "pending") {
+          actionButtons += "<button type='button' class='btn-on-way' data-set-status='on_way' data-order-id='" + safeId + "'>لە ڕێگایە</button>";
         }
+
+        if (canDriverAction) {
+          actionButtons += "<button type='button' class='btn-received' data-set-status='delivered' data-order-id='" + safeId + "'>وەرگیرا</button>";
+          actionButtons += "<button type='button' class='btn-not-received' data-set-status='not_delivered' data-order-id='" + safeId + "'>وەرنەگیرا</button>";
+        }
+
+        if (role !== "driver") {
+          actionButtons += "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
+        }
+
+        if (canManageOrEntry) {
+          actionButtons += "<button type='button' class='btn-edit' data-edit-id='" + safeId + "'>ئیدیت</button>";
+        }
+
         if (canDelete) {
           actionButtons += "<button type='button' class='btn-delete' data-delete-id='" + safeId + "'>سڕینەوە</button>";
         }
@@ -1018,12 +1196,13 @@
           "<td>" + priceDisplay + "</td>" +
           "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
           "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
+          "<td>" + getStatusBadgeHtml(st) + "</td>" +
           "<td><div class='actions'>" + actionButtons + "</div></td>" +
         "</tr>";
       }
 
       if (visibleRecords.length === 0) {
-        html = "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم ڕۆژەدا</td></tr>";
+        html = "<tr><td colspan='11' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم بەشەدا</td></tr>";
       }
 
       tbody.innerHTML = html;
@@ -1033,6 +1212,21 @@
       var dayBtn = e.target.closest("[data-day-page]");
       if (dayBtn) {
         selectDayPage(dayBtn.getAttribute("data-day-page"));
+        return;
+      }
+
+      var statusFilterBtn = e.target.closest("[data-status-filter]");
+      if (statusFilterBtn) {
+        selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
+        return;
+      }
+
+      var setStatusBtn = e.target.closest("[data-set-status]");
+      if (setStatusBtn) {
+        updateOrderStatus(
+          setStatusBtn.getAttribute("data-order-id"),
+          setStatusBtn.getAttribute("data-set-status")
+        );
         return;
       }
 
