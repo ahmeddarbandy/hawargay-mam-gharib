@@ -989,12 +989,13 @@
     };
 
     var DEFAULT_ACCOUNTS = {
-      "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)", builtIn: true },
-      "ahmed":  { pass: "Ah321", role: "entry",   label: "کارمەندی داخڵکردن و دەستکاری (Ahmed)", builtIn: true },
-      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)", builtIn: true },
-      "driver": { pass: "D321",  role: "driver",  label: "شۆفێر / گەیاندن (driver)", builtIn: true }
+      "gharib": { pass: "g321",  role: "manager", builtIn: true },
+      "ahmed":  { pass: "Ah321", role: "entry",   builtIn: true },
+      "hawkar": { pass: "H321",  role: "viewer",  builtIn: true },
+      "driver": { pass: "D321",  role: "driver",  builtIn: true }
     };
 
+    var roleOverrides = {};
     var customAccounts = {};
     var editingAccountKey = null;
     var currentUser = null;
@@ -1023,10 +1024,11 @@
       for (var i = 0; i < keys1.length; i++) {
         var k1 = keys1[i];
         var dAcc = DEFAULT_ACCOUNTS[k1];
+        var effRole = normalizeRole(roleOverrides[k1] || dAcc.role);
         combined[k1] = {
           pass: dAcc.pass,
-          role: dAcc.role,
-          label: dAcc.label,
+          role: effRole,
+          label: getRoleLabel(effRole, k1),
           builtIn: true
         };
       }
@@ -1203,12 +1205,18 @@
       }
 
       unsubscribeUsers = db.collection("users").onSnapshot(function(snapshot) {
-        var updated = {};
+        var updatedCustom = {};
+        var updatedOverrides = {};
+
         snapshot.forEach(function(doc) {
           var d = doc.data() || {};
           var uname = String(d.username || doc.id || "").trim().toLowerCase();
-          if (uname) {
-            updated[uname] = {
+          if (!uname) return;
+
+          if (d.isRoleOverride === true || DEFAULT_ACCOUNTS[uname]) {
+            updatedOverrides[uname] = normalizeRole(d.role);
+          } else {
+            updatedCustom[uname] = {
               id: doc.id,
               username: uname,
               pass: String(d.pass || ""),
@@ -1217,16 +1225,21 @@
             };
           }
         });
-        customAccounts = updated;
 
-        if (currentUser && customAccounts[currentUser.username]) {
-          currentUser.role = customAccounts[currentUser.username].role;
-          currentUser.label = getRoleLabel(currentUser.role, currentUser.username);
-          var badge = document.getElementById("current-role-badge");
-          if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
-          applySectionVisibility();
-          renderTable();
-          renderManagerPaymentSection();
+        roleOverrides = updatedOverrides;
+        customAccounts = updatedCustom;
+
+        if (currentUser) {
+          var allNow = getAllAccountsMap();
+          if (allNow[currentUser.username]) {
+            currentUser.role = allNow[currentUser.username].role;
+            currentUser.label = allNow[currentUser.username].label;
+            var badge = document.getElementById("current-role-badge");
+            if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
+            applySectionVisibility();
+            renderTable();
+            renderManagerPaymentSection();
+          }
         }
 
         renderUsersSection();
@@ -1449,7 +1462,7 @@
       }
 
       if (DEFAULT_ACCOUNTS[uname]) {
-        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە و ناکرێت بەکاربهێنرێت");
+        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە؛ بۆ گۆڕینی ڕۆڵەکەی لە خشتەکەی خوارەوە بەکاربهێنە");
         return;
       }
 
@@ -1465,6 +1478,7 @@
         username: uname,
         pass: upass,
         role: urole,
+        isRoleOverride: false,
         createdAt: oldData && oldData.createdAt ? oldData.createdAt : Date.now(),
         createdBy: oldData && oldData.createdBy ? oldData.createdBy : currentUser.username,
         updatedAt: Date.now(),
@@ -1513,16 +1527,43 @@
 
       var key = String(uname || "").trim().toLowerCase();
       var roleVal = normalizeRole(nextRole);
+      if (!key) return;
 
-      if (!key || DEFAULT_ACCOUNTS[key]) {
-        alert("ناتوانرێت ڕۆڵی ئەکاوەنتی بنەڕەتی لێرەوە بگۆڕدرێت");
+      if (DEFAULT_ACCOUNTS[key]) {
+        roleOverrides[key] = roleVal;
+        if (currentUser.username === key) {
+          currentUser.role = roleVal;
+          currentUser.label = getRoleLabel(roleVal, key);
+          var badge = document.getElementById("current-role-badge");
+          if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
+          applySectionVisibility();
+        }
         renderUsersSection();
+
+        if (isCloudReady && db) {
+          db.collection("users").doc("override_" + key).set({
+            username: key,
+            role: roleVal,
+            isRoleOverride: true,
+            updatedAt: Date.now(),
+            updatedBy: currentUser.username
+          }, { merge: true }).catch(function(err) {
+            alert("هەڵە لە پاشەکەوتکردنی ڕۆڵ: " + err.message);
+          });
+        }
         return;
       }
 
       if (!customAccounts[key]) return;
 
       customAccounts[key].role = roleVal;
+      if (currentUser.username === key) {
+        currentUser.role = roleVal;
+        currentUser.label = getRoleLabel(roleVal, key);
+        var badge2 = document.getElementById("current-role-badge");
+        if (badge2) badge2.textContent = "ئەکاوەنت: " + currentUser.label;
+        applySectionVisibility();
+      }
       renderUsersSection();
 
       if (isCloudReady && db) {
@@ -1530,6 +1571,7 @@
           username: key,
           pass: customAccounts[key].pass,
           role: roleVal,
+          isRoleOverride: false,
           updatedAt: Date.now(),
           updatedBy: currentUser.username
         }, { merge: true }).catch(function(err) {
@@ -1546,7 +1588,7 @@
 
       var key = String(uname || "").trim().toLowerCase();
       if (!key || DEFAULT_ACCOUNTS[key]) {
-        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە");
+        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە؛ تەنیا ڕۆڵەکەی دەگۆڕدرێت");
         return;
       }
 
@@ -1580,24 +1622,20 @@
         var safeUser = escapeHtml(uKey);
         var roleName = escapeHtml(ROLE_LABELS[acc.role] || acc.role);
 
-        var roleSelectHtml = "";
-        var actionHtml = "";
+        var roleSelectHtml =
+          "<select data-role-select='" + safeUser + "' style='padding:6px 10px; font-size:13px; max-width:240px;'>" +
+            "<option value='entry'" + (acc.role === "entry" ? " selected" : "") + ">کارمەندی داخڵکردن و دەستکاری</option>" +
+            "<option value='driver'" + (acc.role === "driver" ? " selected" : "") + ">شۆفێر / گەیاندن</option>" +
+            "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
+            "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
+          "</select>";
 
-        if (acc.builtIn) {
-          roleSelectHtml = "<span style='color:#64748b; font-size:12.5px;'>ئەکاوەنتی بنەڕەتی</span>";
-          actionHtml = "<span style='color:#94a3b8; font-size:12.5px;'>جێگیرە</span>";
-        } else {
-          roleSelectHtml =
-            "<select data-role-select='" + safeUser + "' style='padding:6px 10px; font-size:13px; max-width:230px;'>" +
-              "<option value='entry'" + (acc.role === "entry" ? " selected" : "") + ">کارمەندی داخڵکردن و دەستکاری</option>" +
-              "<option value='driver'" + (acc.role === "driver" ? " selected" : "") + ">شۆفێر / گەیاندن</option>" +
-              "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
-              "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
-            "</select>";
-          actionHtml =
-            "<button type='button' class='btn-edit' data-edit-user='" + safeUser + "'>ئیدیت</button>" +
-            "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>";
-        }
+        var actionHtml = acc.builtIn
+          ? "<span style='color:#64748b; font-size:12.5px;'>بنەڕەتی (ڕۆڵ گۆڕاوە)</span>"
+          : (
+              "<button type='button' class='btn-edit' data-edit-user='" + safeUser + "'>ئیدیت</button>" +
+              "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>"
+            );
 
         html += "<tr>" +
           "<td><strong>" + safeUser + "</strong></td>" +
