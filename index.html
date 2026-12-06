@@ -902,15 +902,15 @@
             <div class="kpi-sub" id="dash-kg-breakdown">سوور: 0 | سپی: 0</div>
           </div>
 
-          <div class="kpi-card amber">
+          <div class="kpi-card amber" id="dash-revenue-card">
             <div class="kpi-title">کۆی گشتی داهات</div>
-            <div class="kpi-value" id="dash-total-revenue">0</div>
-            <div class="kpi-sub" id="dash-delivery-sub">دلیڤەری: 0</div>
+            <div class="kpi-value" id="dash-total-revenue">***</div>
+            <div class="kpi-sub" id="dash-delivery-sub">دلیڤەری: ***</div>
           </div>
 
-          <div class="kpi-card red">
+          <div class="kpi-card red" id="dash-discount-card">
             <div class="kpi-title">کۆی دیسکاوەنت</div>
-            <div class="kpi-value" id="dash-total-discount">0</div>
+            <div class="kpi-value" id="dash-total-discount">***</div>
             <div class="kpi-sub">کۆی داشکاندنەکان</div>
           </div>
         </div>
@@ -937,18 +937,18 @@
           </button>
         </div>
 
-        <div class="dash-finance-bar">
+        <div class="dash-finance-bar" id="dash-finance-section">
           <div class="payment-stat paid-box">
             <div class="stat-label">پارەی وەرگیراو (پەیمێنت)</div>
-            <div class="stat-val" id="dash-pay-paid">0</div>
+            <div class="stat-val" id="dash-pay-paid">***</div>
           </div>
           <div class="payment-stat unpaid-box">
             <div class="stat-label">پارەی ماوە (ئەن پەیمێنت)</div>
-            <div class="stat-val" id="dash-pay-unpaid">0</div>
+            <div class="stat-val" id="dash-pay-unpaid">***</div>
           </div>
           <div class="payment-stat">
             <div class="stat-label">تێکڕای نرخی هەر ئۆردەرێک</div>
-            <div class="stat-val" id="dash-avg-order">0</div>
+            <div class="stat-val" id="dash-avg-order">***</div>
           </div>
         </div>
       </div>
@@ -1390,6 +1390,8 @@
       var dashEl = document.getElementById("dashboard-section");
       if (!dashEl || !currentUser) return;
 
+      var isManager = currentUser.role === "manager";
+
       var scoped = records.filter(function(item) {
         return selectedDayPage === "ALL" || item.date === selectedDayPage;
       });
@@ -1452,18 +1454,19 @@
       document.getElementById("dash-orders-sub").textContent = "وەرگیراو: " + cDelivered + " | لە ڕێگا: " + cOnWay;
       document.getElementById("dash-total-kg").textContent = formatNumber(totalKg) + " کیلۆ";
       document.getElementById("dash-kg-breakdown").textContent = "سوور: " + formatNumber(redKgSum) + " | سپی: " + formatNumber(whiteKgSum);
-      document.getElementById("dash-total-revenue").textContent = formatNumber(totalRevenue);
-      document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + formatNumber(totalDelivery);
-      document.getElementById("dash-total-discount").textContent = formatNumber(totalDiscount);
+
+      document.getElementById("dash-total-revenue").textContent = isManager ? formatNumber(totalRevenue) : "***";
+      document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + (isManager ? formatNumber(totalDelivery) : "***");
+      document.getElementById("dash-total-discount").textContent = isManager ? formatNumber(totalDiscount) : "***";
 
       document.getElementById("dash-st-pending").textContent = cPending;
       document.getElementById("dash-st-onway").textContent = cOnWay;
       document.getElementById("dash-st-delivered").textContent = cDelivered;
       document.getElementById("dash-st-notdelivered").textContent = cNotDelivered;
 
-      document.getElementById("dash-pay-paid").textContent = formatNumber(paidSum);
-      document.getElementById("dash-pay-unpaid").textContent = formatNumber(unpaidSum);
-      document.getElementById("dash-avg-order").textContent = formatNumber(avgOrder);
+      document.getElementById("dash-pay-paid").textContent = isManager ? formatNumber(paidSum) : "***";
+      document.getElementById("dash-pay-unpaid").textContent = isManager ? formatNumber(unpaidSum) : "***";
+      document.getElementById("dash-avg-order").textContent = isManager ? formatNumber(avgOrder) : "***";
     }
 
     function selectDayPage(dayVal) {
