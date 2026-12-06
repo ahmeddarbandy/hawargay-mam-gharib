@@ -23,7 +23,7 @@
         radial-gradient(circle at top right, rgba(2, 132, 199, 0.11), transparent 45%),
         radial-gradient(circle at bottom left, rgba(217, 119, 6, 0.11), transparent 45%),
         #ffffff;
-      padding: 20px 20px;
+      padding: 16px 20px;
       border-radius: 16px;
       border: 2px solid #cbd5e1;
       box-shadow:
@@ -53,14 +53,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 22px;
+      padding: 8px 18px;
       border: 1.5px dashed #0284c7;
       border-radius: 14px;
       background-color: rgba(240, 249, 255, 0.7);
     }
 
     .header-box img {
-      max-width: 115px;
+      max-width: 80px;
       width: 100%;
       height: auto;
       display: block;
@@ -71,24 +71,24 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       color: #0f172a;
     }
 
     .logo-fallback .pattern-mark {
-      font-size: 20px;
+      font-size: 16px;
       color: #0369a1;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
     }
 
     .logo-fallback .brand-title {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
       color: #0f172a;
     }
 
     .logo-fallback .brand-sub {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #64748b;
       font-weight: 600;
     }
@@ -228,6 +228,147 @@
       border-bottom: 2px solid #e2e8f0;
       padding-bottom: 12px;
       font-size: 19px;
+    }
+
+    .dash-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .dash-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.blue {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+
+    .kpi-card.green {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .kpi-card.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .kpi-card.red {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .kpi-title {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .kpi-card.blue .kpi-value { color: #0369a1; }
+    .kpi-card.green .kpi-value { color: #166534; }
+    .kpi-card.amber .kpi-value { color: #92400e; }
+    .kpi-card.red .kpi-value { color: #991b1b; }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .status-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .status-breakdown-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .status-breakdown-grid { grid-template-columns: 1fr; }
+    }
+
+    .status-stat-btn {
+      text-align: right;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .status-stat-btn:hover {
+      transform: translateY(-1px);
+      border-color: #0284c7;
+    }
+
+    .status-stat-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .status-stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    .dash-finance-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .dash-finance-bar { grid-template-columns: 1fr; }
     }
 
     .fish-section {
@@ -642,8 +783,8 @@
     #receipt {
       display: none;
       border: 2px solid #000;
-      padding: 24px;
-      max-width: 460px;
+      padding: 20px;
+      max-width: 440px;
       margin: 20px auto;
       background-color: #ffffff;
       color: #000000;
@@ -659,7 +800,7 @@
     }
 
     #receipt .receipt-logo img {
-      max-width: 95px;
+      max-width: 70px;
       width: 100%;
       height: auto;
       display: block;
@@ -728,10 +869,86 @@
           <button type="button" class="menu-toggle-btn" id="menu-toggle-btn" title="پەڕە و بەشەکان" onclick="toggleDrawerMenu(event)">☰</button>
 
           <div class="drawer-menu" id="drawer-menu">
+            <button type="button" class="drawer-item" data-section-tab="dashboard" id="tab-dashboard">داژبۆرد</button>
             <button type="button" class="drawer-item active" data-section-tab="entry" id="tab-entry">بەشی داخڵکردن</button>
             <button type="button" class="drawer-item" data-section-tab="records" id="tab-records">بەشی تۆمارەکان</button>
             <button type="button" class="drawer-item" data-section-tab="payment" id="tab-payment">بەشی پەیمێنت</button>
             <button type="button" class="drawer-item" data-section-tab="users" id="tab-users">بەڕێوەبردنی ئەکاوەنتەکان</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard-section" class="card" data-page-section="dashboard" style="display: none;">
+        <h2>داژبۆردی گشتی و ئامارەکانی سیستەم</h2>
+
+        <div class="dash-top-bar">
+          <div style="font-weight:700; color:#0f172a;" id="dash-scope-label">مەودای ئامار: هەموو ڕۆژەکان</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="day-tab" id="dash-today-btn" onclick="selectDayPage(getTodayDate())">ئەمڕۆ</button>
+            <button type="button" class="day-tab" id="dash-all-btn" onclick="selectDayPage('ALL')">هەموو ڕۆژەکان</button>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-title">کۆی ئۆردەرەکان</div>
+            <div class="kpi-value" id="dash-total-orders">0</div>
+            <div class="kpi-sub" id="dash-orders-sub">لە هەموو دۆخەکان</div>
+          </div>
+
+          <div class="kpi-card green">
+            <div class="kpi-title">کۆی کیلۆی ماسی</div>
+            <div class="kpi-value" id="dash-total-kg">0</div>
+            <div class="kpi-sub" id="dash-kg-breakdown">سوور: 0 | سپی: 0</div>
+          </div>
+
+          <div class="kpi-card amber">
+            <div class="kpi-title">کۆی گشتی داهات</div>
+            <div class="kpi-value" id="dash-total-revenue">0</div>
+            <div class="kpi-sub" id="dash-delivery-sub">دلیڤەری: 0</div>
+          </div>
+
+          <div class="kpi-card red">
+            <div class="kpi-title">کۆی دیسکاوەنت</div>
+            <div class="kpi-value" id="dash-total-discount">0</div>
+            <div class="kpi-sub">کۆی داشکاندنەکان</div>
+          </div>
+        </div>
+
+        <div class="status-breakdown-grid">
+          <button type="button" class="status-stat-btn" onclick="openRecordsWithFilter('pending')">
+            <span class="status-stat-label">لە چاوەڕوانیدایە</span>
+            <span class="status-stat-num status-pending" id="dash-st-pending">0</span>
+          </button>
+
+          <button type="button" class="status-stat-btn" onclick="openRecordsWithFilter('on_way')">
+            <span class="status-stat-label">لە ڕێگایە</span>
+            <span class="status-stat-num status-on-way" id="dash-st-onway">0</span>
+          </button>
+
+          <button type="button" class="status-stat-btn" onclick="openRecordsWithFilter('delivered')">
+            <span class="status-stat-label">وەرگیرا</span>
+            <span class="status-stat-num status-delivered" id="dash-st-delivered">0</span>
+          </button>
+
+          <button type="button" class="status-stat-btn" onclick="openRecordsWithFilter('not_delivered')">
+            <span class="status-stat-label">وەرنەگیرا</span>
+            <span class="status-stat-num status-not-delivered" id="dash-st-notdelivered">0</span>
+          </button>
+        </div>
+
+        <div class="dash-finance-bar">
+          <div class="payment-stat paid-box">
+            <div class="stat-label">پارەی وەرگیراو (پەیمێنت)</div>
+            <div class="stat-val" id="dash-pay-paid">0</div>
+          </div>
+          <div class="payment-stat unpaid-box">
+            <div class="stat-label">پارەی ماوە (ئەن پەیمێنت)</div>
+            <div class="stat-val" id="dash-pay-unpaid">0</div>
+          </div>
+          <div class="payment-stat">
+            <div class="stat-label">تێکڕای نرخی هەر ئۆردەرێک</div>
+            <div class="stat-val" id="dash-avg-order">0</div>
           </div>
         </div>
       </div>
@@ -1015,7 +1232,7 @@
     var records = [];
     var selectedDayPage = "ALL";
     var selectedStatusFilter = "ALL";
-    var activeSection = "entry";
+    var activeSection = "dashboard";
 
     function normalizeRole(role) {
       if (role === "manager" || role === "entry" || role === "viewer" || role === "driver") {
@@ -1126,13 +1343,14 @@
       var canEnter = role === "manager" || role === "entry";
       var canManagerOnly = role === "manager";
 
+      document.getElementById("tab-dashboard").style.display = "block";
       document.getElementById("tab-entry").style.display = canEnter ? "block" : "none";
       document.getElementById("tab-records").style.display = "block";
       document.getElementById("tab-payment").style.display = canManagerOnly ? "block" : "none";
       document.getElementById("tab-users").style.display = canManagerOnly ? "block" : "none";
 
-      if (activeSection === "entry" && !canEnter) activeSection = "records";
-      if ((activeSection === "payment" || activeSection === "users") && !canManagerOnly) activeSection = "records";
+      if (activeSection === "entry" && !canEnter) activeSection = "dashboard";
+      if ((activeSection === "payment" || activeSection === "users") && !canManagerOnly) activeSection = "dashboard";
 
       var navTabs = document.querySelectorAll("#drawer-menu .drawer-item");
       for (var i = 0; i < navTabs.length; i++) {
@@ -1140,6 +1358,7 @@
         t.classList.toggle("active", t.getAttribute("data-section-tab") === activeSection);
       }
 
+      document.getElementById("dashboard-section").style.display = activeSection === "dashboard" ? "block" : "none";
       document.getElementById("form-card").style.display = (activeSection === "entry" && canEnter) ? "block" : "none";
       document.getElementById("records-section").style.display = activeSection === "records" ? "block" : "none";
       document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canManagerOnly) ? "block" : "none";
@@ -1147,10 +1366,12 @@
     }
 
     function selectSection(sectionName) {
-      activeSection = sectionName || "records";
+      activeSection = sectionName || "dashboard";
       applySectionVisibility();
       closeDrawerMenu();
-      if (activeSection === "records") {
+      if (activeSection === "dashboard") {
+        renderDashboard();
+      } else if (activeSection === "records") {
         renderDayTabs();
         renderTable();
       } else if (activeSection === "payment") {
@@ -1158,6 +1379,91 @@
       } else if (activeSection === "users") {
         renderUsersSection();
       }
+    }
+
+    function openRecordsWithFilter(statusVal) {
+      selectStatusFilter(statusVal || "ALL");
+      selectSection("records");
+    }
+
+    function renderDashboard() {
+      var dashEl = document.getElementById("dashboard-section");
+      if (!dashEl || !currentUser) return;
+
+      var scoped = records.filter(function(item) {
+        return selectedDayPage === "ALL" || item.date === selectedDayPage;
+      });
+
+      var scopeLabel = document.getElementById("dash-scope-label");
+      if (scopeLabel) {
+        scopeLabel.textContent = "مەودای ئامار: " + (selectedDayPage === "ALL" ? "هەموو ڕۆژەکان" : ("پەڕەی ڕۆژی " + selectedDayPage));
+      }
+
+      var todayBtn = document.getElementById("dash-today-btn");
+      var allBtn = document.getElementById("dash-all-btn");
+      if (todayBtn) todayBtn.classList.toggle("active", selectedDayPage === getTodayDate());
+      if (allBtn) allBtn.classList.toggle("active", selectedDayPage === "ALL");
+
+      var totalOrders = scoped.length;
+      var totalKg = 0;
+      var redKgSum = 0;
+      var whiteKgSum = 0;
+      var totalRevenue = 0;
+      var totalDelivery = 0;
+      var totalDiscount = 0;
+
+      var cPending = 0;
+      var cOnWay = 0;
+      var cDelivered = 0;
+      var cNotDelivered = 0;
+
+      var paidSum = 0;
+      var unpaidSum = 0;
+
+      for (var i = 0; i < scoped.length; i++) {
+        var r = scoped[i];
+        var kg = parseFloat(r.kg) || 0;
+        var rKg = parseFloat(r.redKg) || 0;
+        var wKg = parseFloat(r.whiteKg) || 0;
+        var rev = parseFloat(r.total) || 0;
+        var deliv = parseFloat(r.delivery) || 0;
+        var disc = parseFloat(r.discount) || 0;
+        var st = normalizeStatus(r.status);
+
+        totalKg += kg;
+        redKgSum += rKg;
+        whiteKgSum += wKg;
+        totalRevenue += rev;
+        totalDelivery += deliv;
+        totalDiscount += disc;
+
+        if (st === "pending") cPending++;
+        else if (st === "on_way") cOnWay++;
+        else if (st === "delivered") {
+          cDelivered++;
+          if (normalizePaymentStatus(r.paymentStatus) === "paid") paidSum += rev;
+          else unpaidSum += rev;
+        } else if (st === "not_delivered") cNotDelivered++;
+      }
+
+      var avgOrder = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+
+      document.getElementById("dash-total-orders").textContent = totalOrders;
+      document.getElementById("dash-orders-sub").textContent = "وەرگیراو: " + cDelivered + " | لە ڕێگا: " + cOnWay;
+      document.getElementById("dash-total-kg").textContent = formatNumber(totalKg) + " کیلۆ";
+      document.getElementById("dash-kg-breakdown").textContent = "سوور: " + formatNumber(redKgSum) + " | سپی: " + formatNumber(whiteKgSum);
+      document.getElementById("dash-total-revenue").textContent = formatNumber(totalRevenue);
+      document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + formatNumber(totalDelivery);
+      document.getElementById("dash-total-discount").textContent = formatNumber(totalDiscount);
+
+      document.getElementById("dash-st-pending").textContent = cPending;
+      document.getElementById("dash-st-onway").textContent = cOnWay;
+      document.getElementById("dash-st-delivered").textContent = cDelivered;
+      document.getElementById("dash-st-notdelivered").textContent = cNotDelivered;
+
+      document.getElementById("dash-pay-paid").textContent = formatNumber(paidSum);
+      document.getElementById("dash-pay-unpaid").textContent = formatNumber(unpaidSum);
+      document.getElementById("dash-avg-order").textContent = formatNumber(avgOrder);
     }
 
     function selectDayPage(dayVal) {
@@ -1171,6 +1477,7 @@
       renderDayTabs();
       renderTable();
       renderManagerPaymentSection();
+      renderDashboard();
     }
 
     function selectStatusFilter(statusVal) {
@@ -1251,6 +1558,7 @@
             applySectionVisibility();
             renderTable();
             renderManagerPaymentSection();
+            renderDashboard();
           }
         }
 
@@ -1299,6 +1607,7 @@
         renderDayTabs();
         renderTable();
         renderManagerPaymentSection();
+        renderDashboard();
       }, function(error) {
         console.error("Firestore snapshot error:", error);
         var msg = error && error.code ? error.code : (error && error.message ? error.message : "هەڵەی پەیوەندی");
@@ -1357,14 +1666,14 @@
       if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
 
       if (currentUser.role === "manager" || currentUser.role === "entry") {
-        activeSection = "entry";
+        activeSection = "dashboard";
         selectStatusFilter("ALL");
         resetForm();
       } else if (currentUser.role === "driver") {
         activeSection = "records";
         selectStatusFilter("on_way");
       } else {
-        activeSection = "records";
+        activeSection = "dashboard";
         selectStatusFilter("ALL");
       }
 
@@ -1374,6 +1683,7 @@
       renderTable();
       renderManagerPaymentSection();
       renderUsersSection();
+      renderDashboard();
 
       try {
         startRealtimeSync();
@@ -1397,7 +1707,7 @@
       records = [];
       selectedDayPage = "ALL";
       selectedStatusFilter = "ALL";
-      activeSection = "entry";
+      activeSection = "dashboard";
       closeDrawerMenu();
       document.getElementById("login-pass").value = "";
       document.getElementById("app-section").style.display = "none";
@@ -2082,7 +2392,7 @@
         "body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;color:#000;background:#fff;}" +
         ".box{border:2px solid #000;padding:20px;max-width:440px;margin:0 auto;}" +
         ".logo{text-align:center;border-bottom:1.5px dashed #000;padding-bottom:10px;margin-bottom:14px;}" +
-        ".logo img{max-width:95px;height:auto;display:block;margin:0 auto;}" +
+        ".logo img{max-width:70px;height:auto;display:block;margin:0 auto;}" +
         "p{margin:6px 0;font-size:14px;}" +
         "hr{border:0;border-top:1px dashed #000;margin:10px 0;}" +
         ".total{font-size:18px;font-weight:800;}" +
