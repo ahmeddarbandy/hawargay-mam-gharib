@@ -6,6 +6,7 @@
   <title>هەوارگەی مام غەریب - سیستەمی تۆمارکردنی ئۆنلاین</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
@@ -141,7 +142,7 @@
       position: absolute;
       top: 48px;
       left: 0;
-      min-width: 220px;
+      min-width: 235px;
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 12px;
@@ -492,6 +493,17 @@
       border: 1px solid #fca5a5;
     }
 
+    .role-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
     .table-wrap { overflow-x: auto; }
 
     table {
@@ -499,6 +511,10 @@
       border-collapse: collapse;
       margin-top: 10px;
       min-width: 1040px;
+    }
+
+    #users-section table {
+      min-width: 720px;
     }
 
     th {
@@ -675,17 +691,17 @@
 
     <div id="login-section" class="card login-card">
       <h2>چوونەژوورەوە بۆ سیستەم</h2>
-      <form id="login-form" onsubmit="event.preventDefault(); login();" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
         <div class="field-group">
-          <label for="login-user">ناوی بەکارهێنەر (Username)</label>
+          <label>ناوی بەکارهێنەر (Username)</label>
           <input id="login-user" type="text" placeholder="بۆ نموونە: gharib یان driver" autocomplete="username" />
         </div>
         <div class="field-group">
-          <label for="login-pass">تێپەڕەوشە (Password)</label>
+          <label>تێپەڕەوشە (Password)</label>
           <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
         </div>
-        <button id="login-btn" type="submit" class="btn-add" onclick="login()">چوونەژوورەوە</button>
-      </form>
+        <button id="login-btn" type="button" class="btn-add" onclick="login()">چوونەژوورەوە</button>
+      </div>
     </div>
 
     <div id="app-section" style="display: none;">
@@ -703,6 +719,7 @@
             <button type="button" class="drawer-item active" data-section-tab="entry" id="tab-entry">بەشی داخڵکردن</button>
             <button type="button" class="drawer-item" data-section-tab="records" id="tab-records">بەشی تۆمارەکان</button>
             <button type="button" class="drawer-item" data-section-tab="payment" id="tab-payment">بەشی پەیمێنت</button>
+            <button type="button" class="drawer-item" data-section-tab="users" id="tab-users">بەڕێوەبردنی ئەکاوەنتەکان</button>
           </div>
         </div>
       </div>
@@ -869,6 +886,54 @@
           </table>
         </div>
       </div>
+
+      <div id="users-section" class="card" data-page-section="users" style="display: none;">
+        <h2>بەڕێوەبردنی ئەکاوەنتەکان و پێدانی ڕۆڵ (تایبەت بە مەنێجەر)</h2>
+
+        <div class="fish-section" style="margin-top: 0; margin-bottom: 18px;">
+          <div class="fish-section-title">دروستکردنی ئەکاوەنتی نوێ</div>
+          <div class="grid">
+            <div class="field-group">
+              <label for="new-user-name">ناوی بەکارهێنەر (Username)</label>
+              <input id="new-user-name" type="text" placeholder="بۆ نموونە: ali" />
+            </div>
+
+            <div class="field-group">
+              <label for="new-user-pass">تێپەڕەوشە (Password)</label>
+              <input id="new-user-pass" type="text" placeholder="تێپەڕەوشەی ئەکاوەنت" />
+            </div>
+
+            <div class="field-group">
+              <label for="new-user-role">ڕۆڵی ئەکاوەنت</label>
+              <select id="new-user-role">
+                <option value="entry">کارمەندی داخڵکردن و دەستکاری</option>
+                <option value="driver">شۆفێر / گەیاندن</option>
+                <option value="viewer">کارمەندی بینین تەنیا</option>
+                <option value="manager">مەنێجەر</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 14px;">
+            <button type="button" class="btn-add" onclick="createNewAccount()">دروستکردنی ئەکاوەنت</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ناوی بەکارهێنەر</th>
+                <th>تێپەڕەوشە</th>
+                <th>ڕۆڵی ئێستا</th>
+                <th>گۆڕینی ڕۆڵ</th>
+                <th>کردارەکان</th>
+              </tr>
+            </thead>
+            <tbody id="users-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -896,6 +961,7 @@
     var db = null;
     var isCloudReady = false;
     var unsubscribeOrders = null;
+    var unsubscribeUsers = null;
 
     function initFirebaseSafe() {
       try {
@@ -914,19 +980,70 @@
 
     initFirebaseSafe();
 
-    var ACCOUNTS = {
-      "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)" },
-      "ahmed":  { pass: "Ah321", role: "entry",   label: "کارمەندی داخڵکردن و دەستکاری (Ahmed)" },
-      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)" },
-      "driver": { pass: "D321",  role: "driver",  label: "شۆفێر / گەیاندن (driver)" }
+    var ROLE_LABELS = {
+      "manager": "مەنێجەر",
+      "entry":   "کارمەندی داخڵکردن و دەستکاری",
+      "viewer":  "کارمەندی بینین تەنیا",
+      "driver":  "شۆفێر / گەیاندن"
     };
 
+    var DEFAULT_ACCOUNTS = {
+      "gharib": { pass: "g321",  role: "manager", label: "مەنێجەر (gharib)", builtIn: true },
+      "ahmed":  { pass: "Ah321", role: "entry",   label: "کارمەندی داخڵکردن و دەستکاری (Ahmed)", builtIn: true },
+      "hawkar": { pass: "H321",  role: "viewer",  label: "کارمەندی بینین تەنیا (hawkar)", builtIn: true },
+      "driver": { pass: "D321",  role: "driver",  label: "شۆفێر / گەیاندن (driver)", builtIn: true }
+    };
+
+    var customAccounts = {};
     var currentUser = null;
     var editDocId = null;
     var records = [];
     var selectedDayPage = "ALL";
     var selectedStatusFilter = "ALL";
     var activeSection = "entry";
+
+    function normalizeRole(role) {
+      if (role === "manager" || role === "entry" || role === "viewer" || role === "driver") {
+        return role;
+      }
+      return "viewer";
+    }
+
+    function getRoleLabel(role, username) {
+      var r = normalizeRole(role);
+      var base = ROLE_LABELS[r] || r;
+      return username ? (base + " (" + username + ")") : base;
+    }
+
+    function getAllAccountsMap() {
+      var combined = {};
+      var keys1 = Object.keys(DEFAULT_ACCOUNTS);
+      for (var i = 0; i < keys1.length; i++) {
+        var k1 = keys1[i];
+        var dAcc = DEFAULT_ACCOUNTS[k1];
+        combined[k1] = {
+          pass: dAcc.pass,
+          role: dAcc.role,
+          label: dAcc.label,
+          builtIn: true
+        };
+      }
+
+      var keys2 = Object.keys(customAccounts);
+      for (var j = 0; j < keys2.length; j++) {
+        var k2 = keys2[j];
+        var cAcc = customAccounts[k2];
+        var r2 = normalizeRole(cAcc.role);
+        combined[k2] = {
+          id: cAcc.id || k2,
+          pass: String(cAcc.pass || ""),
+          role: r2,
+          label: getRoleLabel(r2, k2),
+          builtIn: false
+        };
+      }
+      return combined;
+    }
 
     function escapeHtml(value) {
       return String(value == null ? "" : value)
@@ -991,14 +1108,15 @@
       if (!currentUser) return;
       var role = currentUser.role;
       var canEnter = role === "manager" || role === "entry";
-      var canPayment = role === "manager";
+      var canManagerOnly = role === "manager";
 
       document.getElementById("tab-entry").style.display = canEnter ? "block" : "none";
       document.getElementById("tab-records").style.display = "block";
-      document.getElementById("tab-payment").style.display = canPayment ? "block" : "none";
+      document.getElementById("tab-payment").style.display = canManagerOnly ? "block" : "none";
+      document.getElementById("tab-users").style.display = canManagerOnly ? "block" : "none";
 
       if (activeSection === "entry" && !canEnter) activeSection = "records";
-      if (activeSection === "payment" && !canPayment) activeSection = "records";
+      if ((activeSection === "payment" || activeSection === "users") && !canManagerOnly) activeSection = "records";
 
       var navTabs = document.querySelectorAll("#drawer-menu .drawer-item");
       for (var i = 0; i < navTabs.length; i++) {
@@ -1008,7 +1126,8 @@
 
       document.getElementById("form-card").style.display = (activeSection === "entry" && canEnter) ? "block" : "none";
       document.getElementById("records-section").style.display = activeSection === "records" ? "block" : "none";
-      document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canPayment) ? "block" : "none";
+      document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canManagerOnly) ? "block" : "none";
+      document.getElementById("users-section").style.display = (activeSection === "users" && canManagerOnly) ? "block" : "none";
     }
 
     function selectSection(sectionName) {
@@ -1020,6 +1139,8 @@
         renderTable();
       } else if (activeSection === "payment") {
         renderManagerPaymentSection();
+      } else if (activeSection === "users") {
+        renderUsersSection();
       }
     }
 
@@ -1071,6 +1192,47 @@
       tabsContainer.innerHTML = html;
     }
 
+    function startUsersSync() {
+      if (!isCloudReady || !db) initFirebaseSafe();
+      if (!isCloudReady || !db) return;
+
+      if (typeof unsubscribeUsers === "function") {
+        unsubscribeUsers();
+      }
+
+      unsubscribeUsers = db.collection("users").onSnapshot(function(snapshot) {
+        var updated = {};
+        snapshot.forEach(function(doc) {
+          var d = doc.data() || {};
+          var uname = String(d.username || doc.id || "").trim().toLowerCase();
+          if (uname) {
+            updated[uname] = {
+              id: doc.id,
+              username: uname,
+              pass: String(d.pass || ""),
+              role: normalizeRole(d.role),
+              createdAt: d.createdAt || 0
+            };
+          }
+        });
+        customAccounts = updated;
+
+        if (currentUser && customAccounts[currentUser.username]) {
+          currentUser.role = customAccounts[currentUser.username].role;
+          currentUser.label = getRoleLabel(currentUser.role, currentUser.username);
+          var badge = document.getElementById("current-role-badge");
+          if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
+          applySectionVisibility();
+          renderTable();
+          renderManagerPaymentSection();
+        }
+
+        renderUsersSection();
+      }, function(err) {
+        console.error("Users snapshot error:", err);
+      });
+    }
+
     function startRealtimeSync() {
       var statusEl = document.getElementById("sync-status");
       if (!isCloudReady || !db) {
@@ -1084,9 +1246,9 @@
         return;
       }
 
-      if (typeof unsubscribeOrders === "function") {
-        unsubscribeOrders();
-      }
+      startUsersSync();
+
+      if (typeof unsubscribeOrders === "function") unsubscribeOrders();
 
       if (statusEl) {
         statusEl.textContent = "⏳ خەریکە پەیوەندی دەبەسترێت...";
@@ -1123,16 +1285,19 @@
     function findMatchingAccount(rawUser, rawPass) {
       var u = String(rawUser || "").trim().toLowerCase();
       var p = String(rawPass || "").trim();
+      var allAccs = getAllAccountsMap();
 
-      if (ACCOUNTS[u] && ACCOUNTS[u].pass === p) {
-        return { username: u, acc: ACCOUNTS[u] };
+      if (u && allAccs[u] && allAccs[u].pass === p && p !== "") {
+        return { username: u, acc: allAccs[u] };
       }
 
-      var keys = Object.keys(ACCOUNTS);
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        if (ACCOUNTS[k].pass === p && p !== "") {
-          return { username: k, acc: ACCOUNTS[k] };
+      if (!u && p !== "") {
+        var keys = Object.keys(allAccs);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (allAccs[k].pass === p) {
+            return { username: k, acc: allAccs[k] };
+          }
         }
       }
       return null;
@@ -1181,6 +1346,7 @@
       renderDayTabs();
       renderTable();
       renderManagerPaymentSection();
+      renderUsersSection();
 
       try {
         startRealtimeSync();
@@ -1194,6 +1360,10 @@
         unsubscribeOrders();
         unsubscribeOrders = null;
       }
+      if (typeof unsubscribeUsers === "function") {
+        unsubscribeUsers();
+        unsubscribeUsers = null;
+      }
       currentUser = null;
       editDocId = null;
       records = [];
@@ -1204,6 +1374,176 @@
       document.getElementById("login-pass").value = "";
       document.getElementById("app-section").style.display = "none";
       document.getElementById("login-section").style.display = "block";
+    }
+
+    function createNewAccount() {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دروست بکات");
+        return;
+      }
+
+      var uInput = document.getElementById("new-user-name");
+      var pInput = document.getElementById("new-user-pass");
+      var rSelect = document.getElementById("new-user-role");
+
+      var uname = String(uInput ? uInput.value : "").trim().toLowerCase();
+      var upass = String(pInput ? pInput.value : "").trim();
+      var urole = normalizeRole(rSelect ? rSelect.value : "entry");
+
+      if (!uname) {
+        alert("تکایە ناوی بەکارهێنەر بنووسە");
+        return;
+      }
+
+      if (!upass || upass.length < 2) {
+        alert("تکایە تێپەڕەوشە بنووسە");
+        return;
+      }
+
+      if (DEFAULT_ACCOUNTS[uname]) {
+        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە و ناکرێت دووبارە دروست بکرێت");
+        return;
+      }
+
+      var userData = {
+        username: uname,
+        pass: upass,
+        role: urole,
+        createdAt: Date.now(),
+        createdBy: currentUser.username
+      };
+
+      if (isCloudReady && db) {
+        db.collection("users").doc(uname).set(userData).then(function() {
+          customAccounts[uname] = {
+            id: uname,
+            username: uname,
+            pass: upass,
+            role: urole,
+            createdAt: userData.createdAt
+          };
+          if (uInput) uInput.value = "";
+          if (pInput) pInput.value = "";
+          if (rSelect) rSelect.value = "entry";
+          renderUsersSection();
+          alert("ئەکاوەنتی '" + uname + "' بە سەرکەوتوویی دروست کرا.");
+        }).catch(function(err) {
+          alert("هەڵە لە دروستکردنی ئەکاوەنت لە داتابەیس: " + err.message);
+        });
+      } else {
+        customAccounts[uname] = {
+          id: uname,
+          username: uname,
+          pass: upass,
+          role: urole,
+          createdAt: userData.createdAt
+        };
+        if (uInput) uInput.value = "";
+        if (pInput) pInput.value = "";
+        if (rSelect) rSelect.value = "entry";
+        renderUsersSection();
+        alert("ئەکاوەنتی '" + uname + "' دروست کرا.");
+      }
+    }
+
+    function changeUserRole(uname, nextRole) {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت ڕۆڵ بگۆڕێت");
+        return;
+      }
+
+      var key = String(uname || "").trim().toLowerCase();
+      var roleVal = normalizeRole(nextRole);
+
+      if (!key || DEFAULT_ACCOUNTS[key]) {
+        alert("ناتوانرێت ڕۆڵی ئەکاوەنتی بنەڕەتی لێرەوە بگۆڕدرێت");
+        renderUsersSection();
+        return;
+      }
+
+      if (!customAccounts[key]) return;
+
+      customAccounts[key].role = roleVal;
+      renderUsersSection();
+
+      if (isCloudReady && db) {
+        db.collection("users").doc(key).set({
+          username: key,
+          pass: customAccounts[key].pass,
+          role: roleVal,
+          updatedAt: Date.now(),
+          updatedBy: currentUser.username
+        }, { merge: true }).catch(function(err) {
+          alert("هەڵە لە گۆڕینی ڕۆڵ: " + err.message);
+        });
+      }
+    }
+
+    function deleteUserAccount(uname) {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت بسڕێتەوە");
+        return;
+      }
+
+      var key = String(uname || "").trim().toLowerCase();
+      if (!key || DEFAULT_ACCOUNTS[key]) {
+        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە");
+        return;
+      }
+
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەکاوەنتی '" + key + "'؟")) return;
+
+      delete customAccounts[key];
+      renderUsersSection();
+
+      if (isCloudReady && db) {
+        db.collection("users").doc(key).delete().catch(function(err) {
+          alert("هەڵە لە سڕینەوەی ئەکاوەنت: " + err.message);
+        });
+      }
+    }
+
+    function renderUsersSection() {
+      var tbody = document.getElementById("users-rows");
+      if (!tbody || !currentUser || currentUser.role !== "manager") return;
+
+      var allAccs = getAllAccountsMap();
+      var keys = Object.keys(allAccs);
+      var html = "";
+
+      for (var i = 0; i < keys.length; i++) {
+        var uKey = keys[i];
+        var acc = allAccs[uKey];
+        var safeUser = escapeHtml(uKey);
+        var roleName = escapeHtml(ROLE_LABELS[acc.role] || acc.role);
+
+        var roleSelectHtml = "";
+        var actionHtml = "";
+
+        if (acc.builtIn) {
+          roleSelectHtml = "<span style='color:#64748b; font-size:12.5px;'>ئەکاوەنتی بنەڕەتی</span>";
+          actionHtml = "<span style='color:#94a3b8; font-size:12.5px;'>جێگیرە</span>";
+        } else {
+          roleSelectHtml =
+            "<select data-role-select='" + safeUser + "' style='padding:6px 10px; font-size:13px; max-width:230px;'>" +
+              "<option value='entry'" + (acc.role === "entry" ? " selected" : "") + ">کارمەندی داخڵکردن و دەستکاری</option>" +
+              "<option value='driver'" + (acc.role === "driver" ? " selected" : "") + ">شۆفێر / گەیاندن</option>" +
+              "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
+              "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
+            "</select>";
+          actionHtml = "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>";
+        }
+
+        html += "<tr>" +
+          "<td><strong>" + safeUser + "</strong></td>" +
+          "<td>" + escapeHtml(acc.pass) + "</td>" +
+          "<td><span class='role-tag'>" + roleName + "</span></td>" +
+          "<td>" + roleSelectHtml + "</td>" +
+          "<td><div class='actions'>" + actionHtml + "</div></td>" +
+        "</tr>";
+      }
+
+      tbody.innerHTML = html;
     }
 
     function aiCalculateTotal() {
@@ -1642,6 +1982,13 @@
       }, 100);
     }
 
+    document.addEventListener("change", function(e) {
+      var roleSelect = e.target.closest("[data-role-select]");
+      if (roleSelect) {
+        changeUserRole(roleSelect.getAttribute("data-role-select"), roleSelect.value);
+      }
+    });
+
     document.addEventListener("click", function(e) {
       if (!e.target.closest(".top-left-controls")) closeDrawerMenu();
 
@@ -1683,6 +2030,11 @@
       var deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+        return;
+      }
+      var deleteUserBtn = e.target.closest("[data-delete-user]");
+      if (deleteUserBtn) {
+        deleteUserAccount(deleteUserBtn.getAttribute("data-delete-user"));
       }
     });
   </script>
