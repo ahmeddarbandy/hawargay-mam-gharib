@@ -891,7 +891,7 @@
         <h2>بەڕێوەبردنی ئەکاوەنتەکان و پێدانی ڕۆڵ (تایبەت بە مەنێجەر)</h2>
 
         <div class="fish-section" style="margin-top: 0; margin-bottom: 18px;">
-          <div class="fish-section-title">دروستکردنی ئەکاوەنتی نوێ</div>
+          <div class="fish-section-title" id="user-form-title">دروستکردنی ئەکاوەنتی نوێ</div>
           <div class="grid">
             <div class="field-group">
               <label for="new-user-name">ناوی بەکارهێنەر (Username)</label>
@@ -915,7 +915,8 @@
           </div>
 
           <div class="btn-row" style="margin-top: 14px;">
-            <button type="button" class="btn-add" onclick="createNewAccount()">دروستکردنی ئەکاوەنت</button>
+            <button id="user-submit-btn" type="button" class="btn-add" onclick="saveAccountForm()">دروستکردنی ئەکاوەنت</button>
+            <button id="user-cancel-btn" type="button" class="btn-cancel" onclick="cancelEditAccount()">پاشگەزبوونەوە</button>
           </div>
         </div>
 
@@ -995,6 +996,7 @@
     };
 
     var customAccounts = {};
+    var editingAccountKey = null;
     var currentUser = null;
     var editDocId = null;
     var records = [];
@@ -1366,6 +1368,7 @@
       }
       currentUser = null;
       editDocId = null;
+      editingAccountKey = null;
       records = [];
       selectedDayPage = "ALL";
       selectedStatusFilter = "ALL";
@@ -1376,9 +1379,54 @@
       document.getElementById("login-section").style.display = "block";
     }
 
-    function createNewAccount() {
+    function resetAccountForm() {
+      editingAccountKey = null;
+      var uInput = document.getElementById("new-user-name");
+      var pInput = document.getElementById("new-user-pass");
+      var rSelect = document.getElementById("new-user-role");
+      var titleEl = document.getElementById("user-form-title");
+      var submitBtn = document.getElementById("user-submit-btn");
+      var cancelBtn = document.getElementById("user-cancel-btn");
+
+      if (uInput) uInput.value = "";
+      if (pInput) pInput.value = "";
+      if (rSelect) rSelect.value = "entry";
+      if (titleEl) titleEl.textContent = "دروستکردنی ئەکاوەنتی نوێ";
+      if (submitBtn) submitBtn.textContent = "دروستکردنی ئەکاوەنت";
+      if (cancelBtn) cancelBtn.style.display = "none";
+    }
+
+    function editAccountByKey(uname) {
       if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دروست بکات");
+        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دەستکاری بکات");
+        return;
+      }
+
+      var key = String(uname || "").trim().toLowerCase();
+      if (!key || DEFAULT_ACCOUNTS[key] || !customAccounts[key]) {
+        alert("تەنیا ئەکاوەنتە دروستکراوەکان دەتوانرێت لێرەوە دەستکاری بکرێن");
+        return;
+      }
+
+      var acc = customAccounts[key];
+      editingAccountKey = key;
+
+      document.getElementById("new-user-name").value = acc.username || key;
+      document.getElementById("new-user-pass").value = acc.pass || "";
+      document.getElementById("new-user-role").value = normalizeRole(acc.role);
+      document.getElementById("user-form-title").textContent = "دەستکاریکردنی ئەکاوەنتی '" + key + "'";
+      document.getElementById("user-submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری ئەکاوەنت";
+      document.getElementById("user-cancel-btn").style.display = "inline-block";
+      document.getElementById("users-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelEditAccount() {
+      resetAccountForm();
+    }
+
+    function saveAccountForm() {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دروست بکات یان دەستکاری بکات");
         return;
       }
 
@@ -1401,48 +1449,59 @@
       }
 
       if (DEFAULT_ACCOUNTS[uname]) {
-        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە و ناکرێت دووبارە دروست بکرێت");
+        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە و ناکرێت بەکاربهێنرێت");
         return;
       }
+
+      if (!editingAccountKey && customAccounts[uname]) {
+        alert("ئەم ناوی بەکارهێنەرە پێشتر دروست کراوە؛ دەتوانیت ئیدیتی بکەیت");
+        return;
+      }
+
+      var oldKey = editingAccountKey;
+      var oldData = (oldKey && customAccounts[oldKey]) ? customAccounts[oldKey] : null;
 
       var userData = {
         username: uname,
         pass: upass,
         role: urole,
-        createdAt: Date.now(),
-        createdBy: currentUser.username
+        createdAt: oldData && oldData.createdAt ? oldData.createdAt : Date.now(),
+        createdBy: oldData && oldData.createdBy ? oldData.createdBy : currentUser.username,
+        updatedAt: Date.now(),
+        updatedBy: currentUser.username
       };
 
-      if (isCloudReady && db) {
-        db.collection("users").doc(uname).set(userData).then(function() {
-          customAccounts[uname] = {
-            id: uname,
-            username: uname,
-            pass: upass,
-            role: urole,
-            createdAt: userData.createdAt
-          };
-          if (uInput) uInput.value = "";
-          if (pInput) pInput.value = "";
-          if (rSelect) rSelect.value = "entry";
-          renderUsersSection();
-          alert("ئەکاوەنتی '" + uname + "' بە سەرکەوتوویی دروست کرا.");
-        }).catch(function(err) {
-          alert("هەڵە لە دروستکردنی ئەکاوەنت لە داتابەیس: " + err.message);
-        });
-      } else {
+      function finishSave(messageText) {
+        if (oldKey && oldKey !== uname) {
+          delete customAccounts[oldKey];
+        }
         customAccounts[uname] = {
           id: uname,
           username: uname,
           pass: upass,
           role: urole,
-          createdAt: userData.createdAt
+          createdAt: userData.createdAt,
+          createdBy: userData.createdBy
         };
-        if (uInput) uInput.value = "";
-        if (pInput) pInput.value = "";
-        if (rSelect) rSelect.value = "entry";
+        resetAccountForm();
         renderUsersSection();
-        alert("ئەکاوەنتی '" + uname + "' دروست کرا.");
+        alert(messageText);
+      }
+
+      if (isCloudReady && db) {
+        var promiseChain = db.collection("users").doc(uname).set(userData);
+        if (oldKey && oldKey !== uname) {
+          promiseChain = promiseChain.then(function() {
+            return db.collection("users").doc(oldKey).delete();
+          });
+        }
+        promiseChain.then(function() {
+          finishSave(oldKey ? "گۆڕانکاری ئەکاوەنت بە سەرکەوتوویی پاشەکەوت کرا." : "ئەکاوەنتی '" + uname + "' بە سەرکەوتوویی دروست کرا.");
+        }).catch(function(err) {
+          alert("هەڵە لە پاشەکەوتکردنی ئەکاوەنت لە داتابەیس: " + err.message);
+        });
+      } else {
+        finishSave(oldKey ? "گۆڕانکاری ئەکاوەنت پاشەکەوت کرا." : "ئەکاوەنتی '" + uname + "' دروست کرا.");
       }
     }
 
@@ -1493,6 +1552,10 @@
 
       if (!confirm("دڵنیایت لە سڕینەوەی ئەکاوەنتی '" + key + "'؟")) return;
 
+      if (editingAccountKey === key) {
+        resetAccountForm();
+      }
+
       delete customAccounts[key];
       renderUsersSection();
 
@@ -1531,7 +1594,9 @@
               "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
               "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
             "</select>";
-          actionHtml = "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>";
+          actionHtml =
+            "<button type='button' class='btn-edit' data-edit-user='" + safeUser + "'>ئیدیت</button>" +
+            "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>";
         }
 
         html += "<tr>" +
@@ -2030,6 +2095,11 @@
       var deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+        return;
+      }
+      var editUserBtn = e.target.closest("[data-edit-user]");
+      if (editUserBtn) {
+        editAccountByKey(editUserBtn.getAttribute("data-edit-user"));
         return;
       }
       var deleteUserBtn = e.target.closest("[data-delete-user]");
