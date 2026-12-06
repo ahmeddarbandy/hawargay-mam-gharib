@@ -10,7 +10,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 24px auto;
       padding: 16px;
     }
@@ -346,6 +346,47 @@
       color: #0369a1;
     }
 
+    .payment-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .payment-summary { grid-template-columns: 1fr; }
+    }
+
+    .payment-stat {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .payment-stat.paid-box {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .payment-stat.unpaid-box {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .payment-stat .stat-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .payment-stat .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
     .status-badge {
       display: inline-block;
       padding: 4px 10px;
@@ -379,6 +420,18 @@
       border: 1px solid #fca5a5;
     }
 
+    .pay-paid {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .pay-unpaid {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -387,7 +440,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 10px;
-      min-width: 940px;
+      min-width: 960px;
     }
 
     th {
@@ -452,6 +505,32 @@
     }
 
     .btn-not-received:hover { background-color: #b91c1c; }
+
+    .btn-payment {
+      background-color: #059669;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .btn-payment:hover { background-color: #047857; }
+
+    .btn-unpayment {
+      background-color: #e11d48;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .btn-unpayment:hover { background-color: #be123c; }
 
     .btn-edit {
       background-color: #f59e0b;
@@ -633,6 +712,42 @@
         </div>
       </div>
 
+      <div id="manager-payment-section" class="card" style="display: none;">
+        <h2>بەشی پارە وەرگرتن (ئۆردەرە وەرگیراوەکانی شۆفێر)</h2>
+
+        <div class="payment-summary">
+          <div class="payment-stat">
+            <div class="stat-label">کۆی ئۆردەرە وەرگیراوەکان</div>
+            <div class="stat-val" id="pay-count-all">0</div>
+          </div>
+          <div class="payment-stat paid-box">
+            <div class="stat-label">کۆی پارەی وەرگیراو (پەیمێنت)</div>
+            <div class="stat-val" id="pay-sum-paid">0</div>
+          </div>
+          <div class="payment-stat unpaid-box">
+            <div class="stat-label">کۆی پارەی ماوە (ئەن پەیمێنت)</div>
+            <div class="stat-val" id="pay-sum-unpaid">0</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>بەروار</th>
+                <th>ناو</th>
+                <th>شۆفێر</th>
+                <th>جۆری کاڵا</th>
+                <th>کۆی گشتی</th>
+                <th>دۆخی پارە</th>
+                <th>کردارەکانی پارە</th>
+              </tr>
+            </thead>
+            <tbody id="payment-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <h2 id="list-title">لیستی تۆمارکردنەکان (پەڕەی ڕۆژەکان)</h2>
 
@@ -752,6 +867,10 @@
       return "pending";
     }
 
+    function normalizePaymentStatus(paymentStatus) {
+      return paymentStatus === "paid" ? "paid" : "unpaid";
+    }
+
     function getStatusBadgeHtml(status) {
       var st = normalizeStatus(status);
       if (st === "on_way") {
@@ -766,6 +885,13 @@
       return "<span class='status-badge status-pending'>لە چاوەڕوانیدایە</span>";
     }
 
+    function getPaymentBadgeHtml(paymentStatus) {
+      if (normalizePaymentStatus(paymentStatus) === "paid") {
+        return "<span class='status-badge pay-paid'>پەیمێنت</span>";
+      }
+      return "<span class='status-badge pay-unpaid'>ئەن پەیمێنت</span>";
+    }
+
     function selectDayPage(dayVal) {
       selectedDayPage = dayVal || "ALL";
       var picker = document.getElementById("page-day-picker");
@@ -778,6 +904,7 @@
       }
       renderDayTabs();
       renderTable();
+      renderManagerPaymentSection();
     }
 
     function selectStatusFilter(statusVal) {
@@ -848,10 +975,12 @@
           var data = doc.data();
           data.id = doc.id;
           data.status = normalizeStatus(data.status);
+          data.paymentStatus = normalizePaymentStatus(data.paymentStatus);
           records.push(data);
         });
         renderDayTabs();
         renderTable();
+        renderManagerPaymentSection();
       }, function(error) {
         console.error("Firestore snapshot error:", error);
         var msg = error && error.code ? error.code : (error && error.message ? error.message : "هەڵەی پەیوەندی");
@@ -880,21 +1009,30 @@
       document.getElementById("app-section").style.display = "block";
       document.getElementById("current-role-badge").textContent = "ئەکاوەنت: " + currentUser.label;
 
-      if (currentUser.role === "manager" || currentUser.role === "entry") {
+      if (currentUser.role === "manager") {
         document.getElementById("form-card").style.display = "block";
+        document.getElementById("manager-payment-section").style.display = "block";
+        selectStatusFilter("ALL");
+        resetForm();
+      } else if (currentUser.role === "entry") {
+        document.getElementById("form-card").style.display = "block";
+        document.getElementById("manager-payment-section").style.display = "none";
         selectStatusFilter("ALL");
         resetForm();
       } else if (currentUser.role === "driver") {
         document.getElementById("form-card").style.display = "none";
+        document.getElementById("manager-payment-section").style.display = "none";
         selectStatusFilter("on_way");
       } else {
         document.getElementById("form-card").style.display = "none";
+        document.getElementById("manager-payment-section").style.display = "none";
         selectStatusFilter("ALL");
       }
 
       startRealtimeSync();
       renderDayTabs();
       renderTable();
+      renderManagerPaymentSection();
     }
 
     function logout() {
@@ -909,6 +1047,7 @@
       selectedStatusFilter = "ALL";
       document.getElementById("login-pass").value = "";
       document.getElementById("app-section").style.display = "none";
+      document.getElementById("manager-payment-section").style.display = "none";
       document.getElementById("login-section").style.display = "block";
     }
 
@@ -1001,6 +1140,7 @@
 
       if (editDocId === null) {
         payload.status = "pending";
+        payload.paymentStatus = "unpaid";
         payload.createdAt = Date.now();
         db.collection("orders").add(payload).then(function() {
           resetForm();
@@ -1040,8 +1180,34 @@
         updateData.driverName = currentUser.username;
       }
 
+      if (nextStatus === "delivered") {
+        updateData.paymentStatus = "unpaid";
+      }
+
       db.collection("orders").doc(docId).update(updateData).catch(function(err) {
         alert("هەڵە لە گۆڕینی دۆخ: " + err.message);
+      });
+    }
+
+    function updatePaymentStatus(docId, nextPaymentStatus) {
+      if (!currentUser || currentUser.role !== "manager") {
+        alert("تەنیا مەنێجەر دەتوانێت دۆخی پەیمێنت و ئەن پەیمێنت دیاری بکات");
+        return;
+      }
+      if (!isCloudReady || !db) return;
+
+      var targetOrder = records.find(function(item) { return item.id === docId; });
+      if (!targetOrder || normalizeStatus(targetOrder.status) !== "delivered") {
+        alert("تەنیا ئەو ئۆردەرانەی کە وەرگیراون دەتوانرێت پەیمێنت یان ئەن پەیمێنت بکرێن");
+        return;
+      }
+
+      db.collection("orders").doc(docId).update({
+        paymentStatus: nextPaymentStatus === "paid" ? "paid" : "unpaid",
+        paymentUpdatedAt: Date.now(),
+        paymentUpdatedBy: currentUser.username
+      }).catch(function(err) {
+        alert("هەڵە لە نوێکردنەوەی دۆخی پارە: " + err.message);
       });
     }
 
@@ -1115,181 +1281,10 @@
       return parts.length > 0 ? "<span class='sub-detail'>" + parts.join(" | ") + "</span>" : "";
     }
 
-    function renderTable() {
-      var tbody = document.getElementById("rows");
-      var summaryEl = document.getElementById("day-summary");
-      var listTitleEl = document.getElementById("list-title");
-      var html = "";
+    function renderManagerPaymentSection() {
+      var sectionEl = document.getElementById("manager-payment-section");
+      var tbodyEl = document.getElementById("payment-rows");
+      if (!sectionEl || !tbodyEl) return;
 
-      var role = currentUser ? currentUser.role : null;
-      var canManageOrEntry = role === "manager" || role === "entry";
-      var canDelete = role === "manager";
-      var canDriverAction = role === "driver" || role === "manager";
-
-      var visibleRecords = records.filter(function(item) {
-        var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
-        var st = normalizeStatus(item.status);
-        var statusMatch = selectedStatusFilter === "ALL" || st === selectedStatusFilter;
-        return dayMatch && statusMatch;
-      });
-
-      var sumKg = 0;
-      var sumTotal = 0;
-      for (var k = 0; k < visibleRecords.length; k++) {
-        sumKg += parseFloat(visibleRecords[k].kg) || 0;
-        sumTotal += parseFloat(visibleRecords[k].total) || 0;
-      }
-
-      if (listTitleEl) {
-        listTitleEl.textContent = selectedDayPage === "ALL"
-          ? "لیستی تۆمارکردنەکان (هەموو ڕۆژەکان)"
-          : "لیستی تۆمارکردنەکان — پەڕەی ڕۆژی " + selectedDayPage;
-      }
-
-      if (summaryEl) {
-        summaryEl.innerHTML =
-          "<span>پەڕەی چالاک: " + (selectedDayPage === "ALL" ? "هەموو ڕۆژەکان" : escapeHtml(selectedDayPage)) + "</span>" +
-          "<span>ژمارەی تۆمار: " + visibleRecords.length + "</span>" +
-          "<span>کۆی کیلۆ: " + formatNumber(sumKg) + " کیلۆ</span>" +
-          "<span>کۆی گشتی پارە: " + formatNumber(sumTotal) + "</span>";
-      }
-
-      for (var i = 0; i < visibleRecords.length; i++) {
-        var r = visibleRecords[i];
-        var safeId = escapeHtml(r.id || "");
-        var st = normalizeStatus(r.status);
-        var actionButtons = "";
-
-        if (canManageOrEntry && st === "pending") {
-          actionButtons += "<button type='button' class='btn-on-way' data-set-status='on_way' data-order-id='" + safeId + "'>لە ڕێگایە</button>";
-        }
-
-        if (canDriverAction) {
-          actionButtons += "<button type='button' class='btn-received' data-set-status='delivered' data-order-id='" + safeId + "'>وەرگیرا</button>";
-          actionButtons += "<button type='button' class='btn-not-received' data-set-status='not_delivered' data-order-id='" + safeId + "'>وەرنەگیرا</button>";
-        }
-
-        if (role !== "driver") {
-          actionButtons += "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
-        }
-
-        if (canManageOrEntry) {
-          actionButtons += "<button type='button' class='btn-edit' data-edit-id='" + safeId + "'>ئیدیت</button>";
-        }
-
-        if (canDelete) {
-          actionButtons += "<button type='button' class='btn-delete' data-delete-id='" + safeId + "'>سڕینەوە</button>";
-        }
-
-        var breakdown = getBreakdownHtml(r);
-        var priceDisplay = (r.redKg > 0 && r.whiteKg > 0)
-          ? ("سوور: " + escapeHtml(r.redPrice || 12000) + "<br>سپی: " + escapeHtml(r.whitePrice || 8500))
-          : escapeHtml(r.price != null ? r.price : 0);
-
-        html += "<tr>" +
-          "<td>" + escapeHtml(r.date || "") + "</td>" +
-          "<td>" + escapeHtml(r.name || "") + "</td>" +
-          "<td>" + escapeHtml(r.phone || "") + "</td>" +
-          "<td>" + escapeHtml(r.address || "") + "</td>" +
-          "<td>" + escapeHtml(r.item || "") + breakdown + "</td>" +
-          "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
-          "<td>" + priceDisplay + "</td>" +
-          "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
-          "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
-          "<td>" + getStatusBadgeHtml(st) + "</td>" +
-          "<td><div class='actions'>" + actionButtons + "</div></td>" +
-        "</tr>";
-      }
-
-      if (visibleRecords.length === 0) {
-        html = "<tr><td colspan='11' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم بەشەدا</td></tr>";
-      }
-
-      tbody.innerHTML = html;
-    }
-
-    document.addEventListener("click", function(e) {
-      var dayBtn = e.target.closest("[data-day-page]");
-      if (dayBtn) {
-        selectDayPage(dayBtn.getAttribute("data-day-page"));
-        return;
-      }
-
-      var statusFilterBtn = e.target.closest("[data-status-filter]");
-      if (statusFilterBtn) {
-        selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
-        return;
-      }
-
-      var setStatusBtn = e.target.closest("[data-set-status]");
-      if (setStatusBtn) {
-        updateOrderStatus(
-          setStatusBtn.getAttribute("data-order-id"),
-          setStatusBtn.getAttribute("data-set-status")
-        );
-        return;
-      }
-
-      var printBtn = e.target.closest("[data-print-id]");
-      if (printBtn) {
-        printOneById(printBtn.getAttribute("data-print-id"));
-        return;
-      }
-
-      var editBtn = e.target.closest("[data-edit-id]");
-      if (editBtn) {
-        editRecordById(editBtn.getAttribute("data-edit-id"));
-        return;
-      }
-
-      var deleteBtn = e.target.closest("[data-delete-id]");
-      if (deleteBtn) {
-        deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
-      }
-    });
-
-    function printOneById(docId) {
-      var r = records.find(function(item) { return item.id === docId; });
-      if (!r) {
-        alert("تۆمارەکە نەدۆزرایەوە بۆ پرێنتکردن.");
-        return;
-      }
-
-      var detailsHtml = "";
-      if (r.redKg > 0 || r.whiteKg > 0) {
-        if (r.redKg > 0) {
-          detailsHtml += "<p><strong>ماسی گۆشت سوور:</strong> " + escapeHtml(r.redKg) + " کیلۆ × " + escapeHtml(r.redPrice || 12000) + " = " + escapeHtml(formatNumber((r.redKg || 0) * (r.redPrice || 12000))) + "</p>";
-        }
-        if (r.whiteKg > 0) {
-          detailsHtml += "<p><strong>ماسی گۆشت سپی:</strong> " + escapeHtml(r.whiteKg) + " کیلۆ × " + escapeHtml(r.whitePrice || 8500) + " = " + escapeHtml(formatNumber((r.whiteKg || 0) * (r.whitePrice || 8500))) + "</p>";
-        }
-      } else {
-        detailsHtml += "<p><strong>جۆری کاڵا:</strong> " + escapeHtml(r.item || "") + "</p>" +
-          "<p><strong>کیلۆ:</strong> " + escapeHtml(r.kg != null ? r.kg : 0) + "</p>" +
-          "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>";
-      }
-
-      var receiptEl = document.getElementById("receipt");
-      receiptEl.innerHTML =
-        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
-        "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
-        "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
-        "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
-        "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
-        "<hr />" +
-        detailsHtml +
-        "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
-        "<hr />" +
-        "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
-
-      receiptEl.style.display = "block";
-      setTimeout(function() {
-        window.print();
-        setTimeout(function() {
-          receiptEl.style.display = "none";
-        }, 300);
-      }, 100);
-    }
-  </script>
-</body>
-</html>
+      if (!currentUser || currentUser.role !== "manager") {
+        sectionEl.style.display = "none
