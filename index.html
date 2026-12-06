@@ -498,7 +498,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 10px;
-      min-width: 960px;
+      min-width: 1040px;
     }
 
     th {
@@ -763,14 +763,21 @@
           </div>
 
           <div class="field-group">
-            <label>ڕۆژژمێر (بەرواری ڕۆژەکە هەڵبژێرە)</label>
-            <input id="date" type="date" />
+            <label>دیسکاوەنت (داشکاندن)</label>
+            <input id="discount" type="number" step="0.01" min="0" placeholder="بڕی دیسکاوەنت (بۆ نموونە 2000)" oninput="aiCalculateTotal()" />
           </div>
 
           <div class="field-group">
+            <label>ڕۆژژمێر (بەرواری ڕۆژەکە هەڵبژێرە)</label>
+            <input id="date" type="date" />
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 14px;">
+          <div class="field-group" style="grid-column: span 3;">
             <label>کۆی گشتی (حیسابی زیرەکی AI)</label>
             <input id="total" type="number" readonly placeholder="0" />
-            <span class="ai-note">✦ (کیلۆی سوور × نرخ) + (کیلۆی سپی × نرخ) + دلیڤەری</span>
+            <span class="ai-note">✦ (کیلۆی سوور × نرخ) + (کیلۆی سپی × نرخ) + دلیڤەری − دیسکاوەنت</span>
           </div>
         </div>
 
@@ -815,6 +822,7 @@
                 <th>کیلۆ</th>
                 <th>نرخ</th>
                 <th>نرخی دلیڤەری</th>
+                <th>دیسکاوەنت</th>
                 <th>کۆی گشتی</th>
                 <th>دۆخ</th>
                 <th>کردارەکان</th>
@@ -851,6 +859,7 @@
                 <th>ناو</th>
                 <th>شۆفێر</th>
                 <th>جۆری کاڵا</th>
+                <th>دیسکاوەنت</th>
                 <th>کۆی گشتی</th>
                 <th>دۆخی پارە</th>
                 <th>کردارەکانی پارە</th>
@@ -1151,14 +1160,17 @@
       var kgWhite = parseFloat(document.getElementById("kg-white").value) || 0;
       var priceWhite = parseFloat(document.getElementById("price-white").value) || 0;
       var delivery = parseFloat(document.getElementById("delivery").value) || 0;
+      var discount = parseFloat(document.getElementById("discount").value) || 0;
 
       if (kgRed < 0) kgRed = 0;
       if (priceRed < 0) priceRed = 0;
       if (kgWhite < 0) kgWhite = 0;
       if (priceWhite < 0) priceWhite = 0;
       if (delivery < 0) delivery = 0;
+      if (discount < 0) discount = 0;
 
-      var total = (kgRed * priceRed) + (kgWhite * priceWhite) + delivery;
+      var total = (kgRed * priceRed) + (kgWhite * priceWhite) + delivery - discount;
+      if (total < 0) total = 0;
       document.getElementById("total").value = formatNumber(total);
     }
 
@@ -1171,6 +1183,7 @@
       document.getElementById("kg-white").value = "";
       document.getElementById("price-white").value = "8500";
       document.getElementById("delivery").value = "";
+      document.getElementById("discount").value = "";
       document.getElementById("date").value = selectedDayPage !== "ALL" ? selectedDayPage : getTodayDate();
       document.getElementById("total").value = 0;
 
@@ -1195,7 +1208,15 @@
       var kgWhite = parseFloat(document.getElementById("kg-white").value) || 0;
       var priceWhite = parseFloat(document.getElementById("price-white").value) || 0;
       var deliveryVal = parseFloat(document.getElementById("delivery").value) || 0;
+      var discountVal = parseFloat(document.getElementById("discount").value) || 0;
       var dateVal = document.getElementById("date").value || getTodayDate();
+
+      if (kgRed < 0) kgRed = 0;
+      if (priceRed < 0) priceRed = 0;
+      if (kgWhite < 0) kgWhite = 0;
+      if (priceWhite < 0) priceWhite = 0;
+      if (deliveryVal < 0) deliveryVal = 0;
+      if (discountVal < 0) discountVal = 0;
 
       if (!nameVal) {
         alert("تکایە ناو بنووسە");
@@ -1213,7 +1234,8 @@
       var itemSummary = items.join(" + ");
 
       var totalKg = formatNumber(kgRed + kgWhite);
-      var totalVal = formatNumber((kgRed * priceRed) + (kgWhite * priceWhite) + deliveryVal);
+      var rawTotal = (kgRed * priceRed) + (kgWhite * priceWhite) + deliveryVal - discountVal;
+      var totalVal = formatNumber(rawTotal < 0 ? 0 : rawTotal);
 
       var payload = {
         date: dateVal,
@@ -1228,6 +1250,7 @@
         whitePrice: formatNumber(priceWhite),
         price: kgRed > 0 && kgWhite === 0 ? formatNumber(priceRed) : (kgWhite > 0 && kgRed === 0 ? formatNumber(priceWhite) : "تێکەڵ"),
         delivery: formatNumber(deliveryVal),
+        discount: formatNumber(discountVal),
         total: totalVal,
         createdBy: currentUser.username
       };
@@ -1335,6 +1358,7 @@
       }
 
       document.getElementById("delivery").value = r.delivery != null && r.delivery > 0 ? r.delivery : "";
+      document.getElementById("discount").value = r.discount != null && r.discount > 0 ? r.discount : "";
       aiCalculateTotal();
 
       document.getElementById("form-title").textContent = "بەشی داخڵکردن — دەستکاریکردنی تۆمار";
@@ -1387,6 +1411,7 @@
         var r = deliveredOrders[i];
         var safeId = escapeHtml(r.id || "");
         var amt = parseFloat(r.total) || 0;
+        var disc = parseFloat(r.discount) || 0;
         var pStatus = normalizePaymentStatus(r.paymentStatus);
 
         if (pStatus === "paid") paidSum += amt;
@@ -1397,6 +1422,7 @@
           "<td>" + escapeHtml(r.name || "") + "</td>" +
           "<td>" + escapeHtml(r.driverName || r.statusUpdatedBy || "شۆفێر") + "</td>" +
           "<td>" + escapeHtml(r.item || "") + "</td>" +
+          "<td>" + escapeHtml(formatNumber(disc)) + "</td>" +
           "<td><strong>" + escapeHtml(formatNumber(amt)) + "</strong></td>" +
           "<td>" + getPaymentBadgeHtml(pStatus) + "</td>" +
           "<td><div class='actions'>" +
@@ -1407,7 +1433,7 @@
       }
 
       if (deliveredOrders.length === 0) {
-        html = "<tr><td colspan='7' style='text-align:center; color:#64748b; padding:18px;'>هیچ ئۆردەرێکی وەرگیراو لەم پەڕەیەدا نییە بۆ پارە وەرگرتن</td></tr>";
+        html = "<tr><td colspan='8' style='text-align:center; color:#64748b; padding:18px;'>هیچ ئۆردەرێکی وەرگیراو لەم پەڕەیەدا نییە بۆ پارە وەرگرتن</td></tr>";
       }
 
       tbodyEl.innerHTML = html;
@@ -1435,9 +1461,11 @@
       });
 
       var sumKg = 0;
+      var sumDiscount = 0;
       var sumTotal = 0;
       for (var k = 0; k < visibleRecords.length; k++) {
         sumKg += parseFloat(visibleRecords[k].kg) || 0;
+        sumDiscount += parseFloat(visibleRecords[k].discount) || 0;
         sumTotal += parseFloat(visibleRecords[k].total) || 0;
       }
 
@@ -1452,6 +1480,7 @@
           "<span>پەڕەی چالاک: " + (selectedDayPage === "ALL" ? "هەموو ڕۆژەکان" : escapeHtml(selectedDayPage)) + "</span>" +
           "<span>ژمارەی تۆمار: " + visibleRecords.length + "</span>" +
           "<span>کۆی کیلۆ: " + formatNumber(sumKg) + " کیلۆ</span>" +
+          "<span>کۆی دیسکاوەنت: " + formatNumber(sumDiscount) + "</span>" +
           "<span>کۆی گشتی پارە: " + formatNumber(sumTotal) + "</span>";
       }
 
@@ -1501,6 +1530,7 @@
           "<td>" + escapeHtml(r.kg != null ? r.kg : 0) + "</td>" +
           "<td>" + priceDisplay + "</td>" +
           "<td>" + escapeHtml(r.delivery != null ? r.delivery : 0) + "</td>" +
+          "<td>" + escapeHtml(r.discount != null ? r.discount : 0) + "</td>" +
           "<td><strong>" + escapeHtml(r.total != null ? r.total : 0) + "</strong></td>" +
           "<td>" + getStatusBadgeHtml(st) + paySubHtml + "</td>" +
           "<td><div class='actions'>" + actionButtons + "</div></td>" +
@@ -1508,7 +1538,7 @@
       }
 
       if (visibleRecords.length === 0) {
-        html = "<tr><td colspan='11' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم بەشەدا</td></tr>";
+        html = "<tr><td colspan='12' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم بەشەدا</td></tr>";
       }
 
       tbody.innerHTML = html;
@@ -1535,6 +1565,7 @@
           "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>";
       }
 
+      var discountVal = parseFloat(r.discount) || 0;
       var receiptEl = document.getElementById("receipt");
       receiptEl.innerHTML =
         "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
@@ -1545,6 +1576,7 @@
         "<hr />" +
         detailsHtml +
         "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
+        "<p><strong>دیسکاوەنت:</strong> " + escapeHtml(formatNumber(discountVal)) + "</p>" +
         "<hr />" +
         "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
 
