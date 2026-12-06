@@ -461,6 +461,43 @@
       color: #0f172a;
     }
 
+    .multi-roles-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .role-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .role-check-item input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .roles-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
     .ai-note {
       font-size: 12px;
       color: #0284c7;
@@ -1114,7 +1151,7 @@
           </div>
         </div>
 
-        <div class="fish-section" style="margin-top: 0; margin-bottom: 18px;">
+        <div class="fish-section" id="stock-entry-box" style="margin-top: 0; margin-bottom: 18px;">
           <div class="fish-section-title">داخڵکردن یان زیادکردنی بڕی کیلۆی کاڵا بۆ مەخزەن</div>
           <div class="grid">
             <div class="field-group">
@@ -1149,6 +1186,7 @@
                 <th>زیادکراو / دانراو (سپی)</th>
                 <th>تێبینی</th>
                 <th>تۆمارکراو لەلایەن</th>
+                <th>کردارەکان</th>
               </tr>
             </thead>
             <tbody id="stock-history-rows"></tbody>
@@ -1240,7 +1278,7 @@
       </div>
 
       <div id="expenses-section" class="card" data-page-section="expenses" style="display: none;">
-        <h2>بەشی مەسروفات و خەرجییەکان (ژمێریار و مەنێجەر)</h2>
+        <h2>بەشی مەسروفات و خەرجییەکان (ژمێریار و بەڕێوەبەر)</h2>
 
         <div class="payment-summary">
           <div class="payment-stat">
@@ -1313,10 +1351,10 @@
       </div>
 
       <div id="users-section" class="card" data-page-section="users" style="display: none;">
-        <h2>بەڕێوەبردنی ئەکاوەنتەکان و پێدانی ڕۆڵ (تایبەت بە مەنێجەر)</h2>
+        <h2>بەڕێوەبردنی ئەکاوەنتەکان و پێدانی ڕۆڵ (تایبەت بە بەڕێوەبەر)</h2>
 
         <div class="fish-section" style="margin-top: 0; margin-bottom: 18px;">
-          <div class="fish-section-title" id="user-form-title">دروستکردنی ئەکاوەنتی نوێ</div>
+          <div class="fish-section-title" id="user-form-title">دروستکردنی ئەکاوەنتی نوێ (دەتوانیت یەک یان زیاتر لە ڕۆڵێک هەڵبژێریت)</div>
           <div class="grid">
             <div class="field-group">
               <label for="new-user-name">ناوی بەکارهێنەر (Username)</label>
@@ -1329,14 +1367,14 @@
             </div>
 
             <div class="field-group">
-              <label for="new-user-role">ڕۆڵی ئەکاوەنت</label>
-              <select id="new-user-role">
-                <option value="entry">کارمەندی داخڵکردن و دەستکاری</option>
-                <option value="driver">شۆفێر / گەیاندن</option>
-                <option value="accountant">ژمێریار</option>
-                <option value="viewer">کارمەندی بینین تەنیا</option>
-                <option value="manager">مەنێجەر</option>
-              </select>
+              <label>ڕۆڵەکانی ئەکاوەنت (چەند ڕۆڵێک دیاری بکە)</label>
+              <div class="multi-roles-box" id="new-user-roles-box">
+                <label class="role-check-item"><input type="checkbox" value="entry" checked /> کارمەندی داخڵکردن و دەستکاری</label>
+                <label class="role-check-item"><input type="checkbox" value="driver" /> شۆفێر / گەیاندن</label>
+                <label class="role-check-item"><input type="checkbox" value="accountant" /> ژمێریار</label>
+                <label class="role-check-item"><input type="checkbox" value="viewer" /> کارمەندی بینین تەنیا</label>
+                <label class="role-check-item"><input type="checkbox" value="manager" /> بەڕێوەبەر</label>
+              </div>
             </div>
           </div>
 
@@ -1352,8 +1390,8 @@
               <tr>
                 <th>ناوی بەکارهێنەر</th>
                 <th>تێپەڕەوشە</th>
-                <th>ڕۆڵی ئێستا</th>
-                <th>گۆڕینی ڕۆڵ</th>
+                <th>ڕۆڵەکانی ئێستا</th>
+                <th>گۆڕینی ڕۆڵەکان</th>
                 <th>کردارەکان</th>
               </tr>
             </thead>
@@ -1385,33 +1423,10 @@
       measurementId: "G-SD7F4BGN9Z"
     };
 
-    var db = null;
-    var isCloudReady = false;
-    var unsubscribeOrders = null;
-    var unsubscribeUsers = null;
-    var unsubscribeExpenses = null;
-    var unsubscribeStock = null;
-    var unsubscribeStockMain = null;
-
-    function initFirebaseSafe() {
-      try {
-        if (typeof firebase !== "undefined" && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-          if (!firebase.apps || firebase.apps.length === 0) {
-            firebase.initializeApp(firebaseConfig);
-          }
-          db = firebase.firestore();
-          isCloudReady = true;
-        }
-      } catch (err) {
-        console.error("Firebase init error:", err);
-        isCloudReady = false;
-      }
-    }
-
-    initFirebaseSafe();
+    var ALL_ROLES_LIST = ["entry", "driver", "accountant", "viewer", "manager"];
 
     var ROLE_LABELS = {
-      "manager":    "مەنێجەر",
+      "manager":    "بەڕێوەبەر",
       "entry":      "کارمەندی داخڵکردن و دەستکاری",
       "accountant": "ژمێریار",
       "viewer":     "کارمەندی بینین تەنیا",
@@ -1419,12 +1434,20 @@
     };
 
     var DEFAULT_ACCOUNTS = {
-      "gharib":     { pass: "g321",  role: "manager",    builtIn: true },
-      "ahmed":      { pass: "Ah321", role: "entry",      builtIn: true },
-      "accountant": { pass: "A321",  role: "accountant", builtIn: true },
-      "hawkar":     { pass: "H321",  role: "viewer",     builtIn: true },
-      "driver":     { pass: "D321",  role: "driver",     builtIn: true }
+      "gharib":     { pass: "g321",  roles: ["manager"],    builtIn: true },
+      "ahmed":      { pass: "Ah321", roles: ["entry"],      builtIn: true },
+      "accountant": { pass: "A321",  roles: ["accountant"], builtIn: true },
+      "hawkar":     { pass: "H321",  roles: ["viewer"],     builtIn: true },
+      "driver":     { pass: "D321",  roles: ["driver"],     builtIn: true }
     };
+
+    var db = null;
+    var isCloudReady = false;
+    var unsubscribeOrders = null;
+    var unsubscribeUsers = null;
+    var unsubscribeExpenses = null;
+    var unsubscribeStock = null;
+    var unsubscribeStockMain = null;
 
     var roleOverrides = {};
     var customAccounts = {};
@@ -1443,33 +1466,104 @@
     var selectedStatusFilter = "ALL";
     var activeSection = "dashboard";
 
-    function normalizeRole(role) {
+    function initFirebaseSafe() {
+      try {
+        if (typeof firebase !== "undefined" && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+          if (!firebase.apps || firebase.apps.length === 0) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.firestore();
+          isCloudReady = true;
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        isCloudReady = false;
+      }
+    }
+
+    initFirebaseSafe();
+
+    function normalizeRoleSingle(role) {
       if (role === "manager" || role === "entry" || role === "accountant" || role === "viewer" || role === "driver") {
         return role;
       }
-      return "viewer";
+      return null;
     }
 
-    function getRoleLabel(role, username) {
-      var r = normalizeRole(role);
-      var base = ROLE_LABELS[r] || r;
-      return username ? (base + " (" + username + ")") : base;
+    function normalizeRolesArray(rolesOrRole) {
+      var rawList = [];
+      if (Array.isArray(rolesOrRole)) {
+        rawList = rolesOrRole;
+      } else if (typeof rolesOrRole === "string" && rolesOrRole.trim()) {
+        rawList = rolesOrRole.split(",");
+      }
+
+      var unique = [];
+      for (var i = 0; i < rawList.length; i++) {
+        var r = normalizeRoleSingle(String(rawList[i] || "").trim());
+        if (r && unique.indexOf(r) === -1) {
+          unique.push(r);
+        }
+      }
+      if (unique.length === 0) unique.push("viewer");
+      return unique;
     }
 
-    function canSeeFinance(role) {
-      return role === "manager" || role === "accountant";
+    function hasRole(userOrRoles, targetRole) {
+      var list = Array.isArray(userOrRoles)
+        ? normalizeRolesArray(userOrRoles)
+        : normalizeRolesArray(userOrRoles && userOrRoles.roles ? userOrRoles.roles : (userOrRoles && userOrRoles.role ? [userOrRoles.role] : []));
+      return list.indexOf(targetRole) !== -1;
     }
 
-    function canManagePayments(role) {
-      return role === "manager" || role === "accountant";
+    function getRolesLabelText(roles) {
+      var list = normalizeRolesArray(roles);
+      var names = [];
+      for (var i = 0; i < list.length; i++) {
+        names.push(ROLE_LABELS[list[i]] || list[i]);
+      }
+      return names.join(" + ");
     }
 
-    function canManageExpenses(role) {
-      return role === "manager" || role === "accountant";
+    function getAccountBadgeText(roles, username) {
+      var label = getRolesLabelText(roles);
+      return username ? (label + " (" + username + ")") : label;
     }
 
-    function canManageStock(role) {
-      return role === "manager" || role === "entry" || role === "accountant";
+    function canSeeFinance(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "accountant");
+    }
+
+    function canManagePayments(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "accountant");
+    }
+
+    function canManageExpenses(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "accountant");
+    }
+
+    function canManageStock(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "entry") || hasRole(roles, "accountant");
+    }
+
+    function canDeleteStockLog(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "accountant");
+    }
+
+    function canEnterOrders(roles) {
+      return hasRole(roles, "manager") || hasRole(roles, "entry");
+    }
+
+    function canDeleteOrders(roles) {
+      return hasRole(roles, "manager");
+    }
+
+    function canDriverDeliver(roles) {
+      return hasRole(roles, "driver") || hasRole(roles, "manager");
+    }
+
+    function canManageUsers(roles) {
+      return hasRole(roles, "manager");
     }
 
     function getAllAccountsMap() {
@@ -1478,11 +1572,12 @@
       for (var i = 0; i < keys1.length; i++) {
         var k1 = keys1[i];
         var dAcc = DEFAULT_ACCOUNTS[k1];
-        var effRole = normalizeRole(roleOverrides[k1] || dAcc.role);
+        var effRoles = normalizeRolesArray(roleOverrides[k1] || dAcc.roles);
         combined[k1] = {
           pass: dAcc.pass,
-          role: effRole,
-          label: getRoleLabel(effRole, k1),
+          roles: effRoles,
+          role: effRoles[0],
+          label: getAccountBadgeText(effRoles, k1),
           builtIn: true
         };
       }
@@ -1491,12 +1586,13 @@
       for (var j = 0; j < keys2.length; j++) {
         var k2 = keys2[j];
         var cAcc = customAccounts[k2];
-        var r2 = normalizeRole(cAcc.role);
+        var r2 = normalizeRolesArray(cAcc.roles || cAcc.role);
         combined[k2] = {
           id: cAcc.id || k2,
           pass: String(cAcc.pass || ""),
-          role: r2,
-          label: getRoleLabel(r2, k2),
+          roles: r2,
+          role: r2[0],
+          label: getAccountBadgeText(r2, k2),
           builtIn: false
         };
       }
@@ -1596,6 +1692,7 @@
 
     function updateStockUI() {
       var m = computeStockMetrics();
+      var canDelStock = currentUser ? canDeleteStockLog(currentUser.roles) : false;
 
       var remRedEl = document.getElementById("stock-rem-red");
       var remWhiteEl = document.getElementById("stock-rem-white");
@@ -1621,7 +1718,12 @@
         var hHtml = "";
         for (var i = 0; i < stockHistory.length; i++) {
           var h = stockHistory[i];
+          var safeId = escapeHtml(h.id || "");
           var dtLabel = h.createdAt ? formatTimestampDateTime(h.createdAt) : (h.date || "");
+          var actionBtnHtml = canDelStock
+            ? "<button type='button' class='btn-delete' data-delete-stock-log='" + safeId + "'>سڕینەوە</button>"
+            : "<span style='color:#94a3b8; font-size:12px;'>تەنیا بەڕێوەبەر و ژمێریار</span>";
+
           hHtml += "<tr>" +
             "<td>" + escapeHtml(dtLabel) + "</td>" +
             "<td>" + escapeHtml(h.actionLabel || "زیادکردن") + "</td>" +
@@ -1629,18 +1731,19 @@
             "<td><strong>" + escapeHtml(formatNumber(h.whiteAmount || 0)) + " کیلۆ</strong></td>" +
             "<td>" + escapeHtml(h.note || "—") + "</td>" +
             "<td>" + escapeHtml(h.createdBy || "") + "</td>" +
+            "<td><div class='actions'>" + actionBtnHtml + "</div></td>" +
           "</tr>";
         }
         if (stockHistory.length === 0) {
-          hHtml = "<tr><td colspan='6' style='text-align:center; color:#64748b; padding:18px;'>هیچ تۆمارێکی مەخزەن نییە؛ لە سەرەوە بڕی کیلۆ بنووسە</td></tr>";
+          hHtml = "<tr><td colspan='7' style='text-align:center; color:#64748b; padding:18px;'>هیچ تۆمارێکی مەخزەن نییە؛ لە سەرەوە بڕی کیلۆ بنووسە</td></tr>";
         }
         histTbody.innerHTML = hHtml;
       }
     }
 
     function persistStockPool(newRedInit, newWhiteInit, actionType, deltaRed, deltaWhite, noteVal) {
-      var safeRed = formatNumber(newRedInit);
-      var safeWhite = formatNumber(newWhiteInit);
+      var safeRed = formatNumber(Math.max(0, newRedInit));
+      var safeWhite = formatNumber(Math.max(0, newWhiteInit));
       var uname = currentUser ? currentUser.username : "system";
       var nowTs = Date.now();
 
@@ -1684,8 +1787,60 @@
       }
     }
 
+    function deleteStockLogById(logId) {
+      if (!currentUser || !canDeleteStockLog(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر و ژمێریار دەتوانن تۆمارەکانی کۆگا بسڕنەوە");
+        return;
+      }
+
+      var targetLog = stockHistory.find(function(item) { return item.id === logId; });
+      if (!targetLog) return;
+
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەم تۆمارەی کۆگا؟")) return;
+
+      var nextRed = parseFloat(stockPool.redInitialKg) || 0;
+      var nextWhite = parseFloat(stockPool.whiteInitialKg) || 0;
+
+      if (targetLog.actionType !== "set") {
+        nextRed = Math.max(0, nextRed - (parseFloat(targetLog.redAmount) || 0));
+        nextWhite = Math.max(0, nextWhite - (parseFloat(targetLog.whiteAmount) || 0));
+      }
+
+      var safeRed = formatNumber(nextRed);
+      var safeWhite = formatNumber(nextWhite);
+      var uname = currentUser.username;
+
+      function applyLocalDelete() {
+        stockPool.redInitialKg = safeRed;
+        stockPool.whiteInitialKg = safeWhite;
+        stockHistory = stockHistory.filter(function(item) { return item.id !== logId; });
+        updateStockUI();
+        renderDashboard();
+      }
+
+      if (!isCloudReady || !db) initFirebaseSafe();
+
+      if (isCloudReady && db && String(logId).indexOf("local_st_") !== 0) {
+        db.collection("stock").doc("main").set({
+          redInitialKg: safeRed,
+          whiteInitialKg: safeWhite,
+          updatedAt: Date.now(),
+          updatedBy: uname
+        }, { merge: true }).then(function() {
+          return db.collection("stock_logs").doc(logId).delete();
+        }).then(function() {
+          updateStockUI();
+          renderDashboard();
+        }).catch(function(err) {
+          alert("هەڵە لە سڕینەوەی تۆماری کۆگا: " + err.message);
+        });
+      } else {
+        applyLocalDelete();
+      }
+    }
+
     function addToStockPool() {
-      if (!currentUser || !canManageStock(currentUser.role)) {
+      if (!currentUser || !canManageStock(currentUser.roles)) {
         alert("دەسەڵاتی زیادکردنی کیلۆ بۆ مەخزەن نییە");
         return;
       }
@@ -1712,7 +1867,7 @@
     }
 
     function setStockPoolExact() {
-      if (!currentUser || !canManageStock(currentUser.role)) {
+      if (!currentUser || !canManageStock(currentUser.roles)) {
         alert("دەسەڵاتی دەستکاری کیلۆی مەخزەن نییە");
         return;
       }
@@ -1803,12 +1958,12 @@
 
     function applySectionVisibility() {
       if (!currentUser) return;
-      var role = currentUser.role;
-      var canEnter = role === "manager" || role === "entry";
-      var canPay = canManagePayments(role);
-      var canExp = canManageExpenses(role);
-      var canStock = canManageStock(role);
-      var canManagerOnly = role === "manager";
+      var roles = currentUser.roles;
+      var canEnter = canEnterOrders(roles);
+      var canPay = canManagePayments(roles);
+      var canExp = canManageExpenses(roles);
+      var canStock = canManageStock(roles);
+      var canManagerOnly = canManageUsers(roles);
 
       var tabDash = document.getElementById("tab-dashboard");
       var tabEntry = document.getElementById("tab-entry");
@@ -1884,7 +2039,7 @@
       var dashEl = document.getElementById("dashboard-section");
       if (!dashEl || !currentUser) return;
 
-      var hasFinance = canSeeFinance(currentUser.role);
+      var hasFinance = canSeeFinance(currentUser.roles);
 
       var scoped = records.filter(function(item) {
         return selectedDayPage === "ALL" || item.date === selectedDayPage;
@@ -2051,8 +2206,8 @@
     }
 
     function editExpenseById(docId) {
-      if (!currentUser || !canManageExpenses(currentUser.role)) {
-        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف دەستکاری بکەن");
+      if (!currentUser || !canManageExpenses(currentUser.roles)) {
+        alert("تەنیا ژمێریار و بەڕێوەبەر دەتوانن مەسروف دەستکاری بکەن");
         return;
       }
 
@@ -2077,8 +2232,8 @@
     }
 
     function saveExpenseForm() {
-      if (!currentUser || !canManageExpenses(currentUser.role)) {
-        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف زیاد بکەن");
+      if (!currentUser || !canManageExpenses(currentUser.roles)) {
+        alert("تەنیا ژمێریار و بەڕێوەبەر دەتوانن مەسروف زیاد بکەن");
         return;
       }
 
@@ -2147,8 +2302,8 @@
     }
 
     function deleteExpenseById(docId) {
-      if (!currentUser || !canManageExpenses(currentUser.role)) {
-        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف بسڕنەوە");
+      if (!currentUser || !canManageExpenses(currentUser.roles)) {
+        alert("تەنیا ژمێریار و بەڕێوەبەر دەتوانن مەسروف بسڕنەوە");
         return;
       }
 
@@ -2171,7 +2326,7 @@
 
     function renderExpensesSection() {
       var tbodyEl = document.getElementById("expenses-rows");
-      if (!tbodyEl || !currentUser || !canManageExpenses(currentUser.role)) return;
+      if (!tbodyEl || !currentUser || !canManageExpenses(currentUser.roles)) return;
 
       var scopedExpenses = expenses.filter(function(item) {
         return selectedDayPage === "ALL" || item.date === selectedDayPage;
@@ -2251,14 +2406,17 @@
           var uname = String(d.username || doc.id || "").trim().toLowerCase();
           if (!uname) return;
 
+          var rolesList = normalizeRolesArray(d.roles || d.role);
+
           if (d.isRoleOverride === true || DEFAULT_ACCOUNTS[uname]) {
-            updatedOverrides[uname] = normalizeRole(d.role);
+            updatedOverrides[uname] = rolesList;
           } else {
             updatedCustom[uname] = {
               id: doc.id,
               username: uname,
               pass: String(d.pass || ""),
-              role: normalizeRole(d.role),
+              roles: rolesList,
+              role: rolesList[0],
               createdAt: d.createdAt || 0
             };
           }
@@ -2270,6 +2428,7 @@
         if (currentUser) {
           var allNow = getAllAccountsMap();
           if (allNow[currentUser.username]) {
+            currentUser.roles = allNow[currentUser.username].roles;
             currentUser.role = allNow[currentUser.username].role;
             currentUser.label = allNow[currentUser.username].label;
             var badge = document.getElementById("current-role-badge");
@@ -2379,10 +2538,12 @@
           return;
         }
 
+        var rolesList = normalizeRolesArray(matched.acc.roles || matched.acc.role);
         currentUser = {
           username: matched.username,
-          role: matched.acc.role,
-          label: matched.acc.label
+          roles: rolesList,
+          role: rolesList[0],
+          label: getAccountBadgeText(rolesList, matched.username)
         };
 
         var loginSec = document.getElementById("login-section");
@@ -2393,21 +2554,14 @@
         if (appSec) appSec.style.display = "block";
         if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
 
-        if (currentUser.role === "manager" || currentUser.role === "entry") {
-          activeSection = "dashboard";
-          selectStatusFilter("ALL");
-          resetForm();
-          resetExpenseForm();
-        } else if (currentUser.role === "accountant") {
-          activeSection = "dashboard";
-          selectStatusFilter("ALL");
-          resetExpenseForm();
-        } else if (currentUser.role === "driver") {
+        if (hasRole(currentUser.roles, "driver") && !canEnterOrders(currentUser.roles) && !canSeeFinance(currentUser.roles)) {
           activeSection = "records";
           selectStatusFilter("on_way");
         } else {
           activeSection = "dashboard";
           selectStatusFilter("ALL");
+          if (canEnterOrders(currentUser.roles)) resetForm();
+          if (canManageExpenses(currentUser.roles)) resetExpenseForm();
         }
 
         closeDrawerMenu();
@@ -2469,26 +2623,43 @@
       document.getElementById("login-section").style.display = "block";
     }
 
+    function setFormRoleChecks(rolesArr) {
+      var list = normalizeRolesArray(rolesArr);
+      var boxes = document.querySelectorAll("#new-user-roles-box input[type='checkbox']");
+      for (var i = 0; i < boxes.length; i++) {
+        boxes[i].checked = list.indexOf(boxes[i].value) !== -1;
+      }
+    }
+
+    function getFormSelectedRoles() {
+      var boxes = document.querySelectorAll("#new-user-roles-box input[type='checkbox']:checked");
+      var chosen = [];
+      for (var i = 0; i < boxes.length; i++) {
+        var r = normalizeRoleSingle(boxes[i].value);
+        if (r && chosen.indexOf(r) === -1) chosen.push(r);
+      }
+      return chosen;
+    }
+
     function resetAccountForm() {
       editingAccountKey = null;
       var uInput = document.getElementById("new-user-name");
       var pInput = document.getElementById("new-user-pass");
-      var rSelect = document.getElementById("new-user-role");
       var titleEl = document.getElementById("user-form-title");
       var submitBtn = document.getElementById("user-submit-btn");
       var cancelBtn = document.getElementById("user-cancel-btn");
 
       if (uInput) uInput.value = "";
       if (pInput) pInput.value = "";
-      if (rSelect) rSelect.value = "entry";
-      if (titleEl) titleEl.textContent = "دروستکردنی ئەکاوەنتی نوێ";
+      setFormRoleChecks(["entry"]);
+      if (titleEl) titleEl.textContent = "دروستکردنی ئەکاوەنتی نوێ (دەتوانیت یەک یان زیاتر لە ڕۆڵێک هەڵبژێریت)";
       if (submitBtn) submitBtn.textContent = "دروستکردنی ئەکاوەنت";
       if (cancelBtn) cancelBtn.style.display = "none";
     }
 
     function editAccountByKey(uname) {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دەستکاری بکات");
+      if (!currentUser || !canManageUsers(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت ئەکاوەنت دەستکاری بکات");
         return;
       }
 
@@ -2503,7 +2674,7 @@
 
       document.getElementById("new-user-name").value = acc.username || key;
       document.getElementById("new-user-pass").value = acc.pass || "";
-      document.getElementById("new-user-role").value = normalizeRole(acc.role);
+      setFormRoleChecks(acc.roles || acc.role);
       document.getElementById("user-form-title").textContent = "دەستکاریکردنی ئەکاوەنتی '" + key + "'";
       document.getElementById("user-submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری ئەکاوەنت";
       document.getElementById("user-cancel-btn").style.display = "inline-block";
@@ -2515,18 +2686,17 @@
     }
 
     function saveAccountForm() {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت دروست بکات یان دەستکاری بکات");
+      if (!currentUser || !canManageUsers(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت ئەکاوەنت دروست بکات یان دەستکاری بکات");
         return;
       }
 
       var uInput = document.getElementById("new-user-name");
       var pInput = document.getElementById("new-user-pass");
-      var rSelect = document.getElementById("new-user-role");
 
       var uname = String(uInput ? uInput.value : "").trim().toLowerCase();
       var upass = String(pInput ? pInput.value : "").trim();
-      var urole = normalizeRole(rSelect ? rSelect.value : "entry");
+      var chosenRoles = getFormSelectedRoles();
 
       if (!uname) {
         alert("تکایە ناوی بەکارهێنەر بنووسە");
@@ -2538,8 +2708,13 @@
         return;
       }
 
+      if (chosenRoles.length === 0) {
+        alert("تکایە لانیکەم یەک ڕۆڵ بۆ ئەکاوەنتەکە هەڵبژێرە");
+        return;
+      }
+
       if (DEFAULT_ACCOUNTS[uname]) {
-        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە؛ بۆ گۆڕینی ڕۆڵەکەی لە خشتەکەی خوارەوە بەکاربهێنە");
+        alert("ئەم ناوی بەکارهێنەرە هی سیستەمی بنەڕەتییە؛ بۆ گۆڕینی ڕۆڵەکانی لە خشتەکەی خوارەوە بەکاربهێنە");
         return;
       }
 
@@ -2554,7 +2729,8 @@
       var userData = {
         username: uname,
         pass: upass,
-        role: urole,
+        roles: chosenRoles,
+        role: chosenRoles[0],
         isRoleOverride: false,
         createdAt: oldData && oldData.createdAt ? oldData.createdAt : Date.now(),
         createdBy: oldData && oldData.createdBy ? oldData.createdBy : currentUser.username,
@@ -2570,7 +2746,8 @@
           id: uname,
           username: uname,
           pass: upass,
-          role: urole,
+          roles: chosenRoles,
+          role: chosenRoles[0],
           createdAt: userData.createdAt,
           createdBy: userData.createdBy
         };
@@ -2596,21 +2773,39 @@
       }
     }
 
-    function changeUserRole(uname, nextRole) {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت ڕۆڵ بگۆڕێت");
+    function toggleUserRole(uname, roleKey, isChecked) {
+      if (!currentUser || !canManageUsers(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت ڕۆڵ بگۆڕێت");
         return;
       }
 
       var key = String(uname || "").trim().toLowerCase();
-      var roleVal = normalizeRole(nextRole);
-      if (!key) return;
+      var rKey = normalizeRoleSingle(roleKey);
+      if (!key || !rKey) return;
+
+      var allAccs = getAllAccountsMap();
+      var currentList = allAccs[key] ? normalizeRolesArray(allAccs[key].roles) : ["viewer"];
+
+      var nextList = currentList.slice();
+      var idx = nextList.indexOf(rKey);
+      if (isChecked) {
+        if (idx === -1) nextList.push(rKey);
+      } else {
+        if (idx !== -1) nextList.splice(idx, 1);
+      }
+
+      if (nextList.length === 0) {
+        alert("دەبێت ئەکاوەنت لانیکەم یەک ڕۆڵی هەبێت");
+        renderUsersSection();
+        return;
+      }
 
       if (DEFAULT_ACCOUNTS[key]) {
-        roleOverrides[key] = roleVal;
+        roleOverrides[key] = nextList;
         if (currentUser.username === key) {
-          currentUser.role = roleVal;
-          currentUser.label = getRoleLabel(roleVal, key);
+          currentUser.roles = nextList;
+          currentUser.role = nextList[0];
+          currentUser.label = getAccountBadgeText(nextList, key);
           var badge = document.getElementById("current-role-badge");
           if (badge) badge.textContent = "ئەکاوەنت: " + currentUser.label;
           applySectionVisibility();
@@ -2620,7 +2815,8 @@
         if (isCloudReady && db) {
           db.collection("users").doc("override_" + key).set({
             username: key,
-            role: roleVal,
+            roles: nextList,
+            role: nextList[0],
             isRoleOverride: true,
             updatedAt: Date.now(),
             updatedBy: currentUser.username
@@ -2633,10 +2829,12 @@
 
       if (!customAccounts[key]) return;
 
-      customAccounts[key].role = roleVal;
+      customAccounts[key].roles = nextList;
+      customAccounts[key].role = nextList[0];
       if (currentUser.username === key) {
-        currentUser.role = roleVal;
-        currentUser.label = getRoleLabel(roleVal, key);
+        currentUser.roles = nextList;
+        currentUser.role = nextList[0];
+        currentUser.label = getAccountBadgeText(nextList, key);
         var badge2 = document.getElementById("current-role-badge");
         if (badge2) badge2.textContent = "ئەکاوەنت: " + currentUser.label;
         applySectionVisibility();
@@ -2647,7 +2845,8 @@
         db.collection("users").doc(key).set({
           username: key,
           pass: customAccounts[key].pass,
-          role: roleVal,
+          roles: nextList,
+          role: nextList[0],
           isRoleOverride: false,
           updatedAt: Date.now(),
           updatedBy: currentUser.username
@@ -2658,14 +2857,14 @@
     }
 
     function deleteUserAccount(uname) {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت ئەکاوەنت بسڕێتەوە");
+      if (!currentUser || !canManageUsers(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت ئەکاوەنت بسڕێتەوە");
         return;
       }
 
       var key = String(uname || "").trim().toLowerCase();
       if (!key || DEFAULT_ACCOUNTS[key]) {
-        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە؛ تەنیا ڕۆڵەکەی دەگۆڕدرێت");
+        alert("ناتوانرێت ئەکاوەنتی بنەڕەتی بسڕدرێتەوە؛ تەنیا ڕۆڵەکانی دەگۆڕدرێت");
         return;
       }
 
@@ -2687,7 +2886,7 @@
 
     function renderUsersSection() {
       var tbody = document.getElementById("users-rows");
-      if (!tbody || !currentUser || currentUser.role !== "manager") return;
+      if (!tbody || !currentUser || !canManageUsers(currentUser.roles)) return;
 
       var allAccs = getAllAccountsMap();
       var keys = Object.keys(allAccs);
@@ -2697,19 +2896,27 @@
         var uKey = keys[i];
         var acc = allAccs[uKey];
         var safeUser = escapeHtml(uKey);
-        var roleName = escapeHtml(ROLE_LABELS[acc.role] || acc.role);
+        var rolesList = normalizeRolesArray(acc.roles);
 
-        var roleSelectHtml =
-          "<select data-role-select='" + safeUser + "' style='padding:6px 10px; font-size:13px; max-width:240px;'>" +
-            "<option value='entry'" + (acc.role === "entry" ? " selected" : "") + ">کارمەندی داخڵکردن و دەستکاری</option>" +
-            "<option value='driver'" + (acc.role === "driver" ? " selected" : "") + ">شۆفێر / گەیاندن</option>" +
-            "<option value='accountant'" + (acc.role === "accountant" ? " selected" : "") + ">ژمێریار</option>" +
-            "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
-            "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
-          "</select>";
+        var chipsHtml = "";
+        for (var c = 0; c < rolesList.length; c++) {
+          chipsHtml += "<span class='role-tag'>" + escapeHtml(ROLE_LABELS[rolesList[c]] || rolesList[c]) + "</span>";
+        }
+
+        var checksHtml = "<div class='multi-roles-box' style='padding:6px 8px; gap:5px;'>";
+        for (var rIdx = 0; rIdx < ALL_ROLES_LIST.length; rIdx++) {
+          var rCode = ALL_ROLES_LIST[rIdx];
+          var isChecked = rolesList.indexOf(rCode) !== -1;
+          checksHtml +=
+            "<label class='role-check-item' style='padding:3px 8px; font-size:12px;'>" +
+              "<input type='checkbox' data-user-role-toggle='" + safeUser + "' data-role-code='" + escapeHtml(rCode) + "'" + (isChecked ? " checked" : "") + " />" +
+              escapeHtml(ROLE_LABELS[rCode]) +
+            "</label>";
+        }
+        checksHtml += "</div>";
 
         var actionHtml = acc.builtIn
-          ? "<span style='color:#64748b; font-size:12.5px;'>بنەڕەتی (ڕۆڵ گۆڕاوە)</span>"
+          ? "<span style='color:#64748b; font-size:12.5px;'>بنەڕەتی (ڕۆڵەکان گۆڕاون)</span>"
           : (
               "<button type='button' class='btn-edit' data-edit-user='" + safeUser + "'>ئیدیت</button>" +
               "<button type='button' class='btn-delete' data-delete-user='" + safeUser + "'>سڕینەوە</button>"
@@ -2718,8 +2925,8 @@
         html += "<tr>" +
           "<td><strong>" + safeUser + "</strong></td>" +
           "<td>" + escapeHtml(acc.pass) + "</td>" +
-          "<td><span class='role-tag'>" + roleName + "</span></td>" +
-          "<td>" + roleSelectHtml + "</td>" +
+          "<td><div class='roles-chips-wrap'>" + chipsHtml + "</div></td>" +
+          "<td>" + checksHtml + "</td>" +
           "<td><div class='actions'>" + actionHtml + "</div></td>" +
         "</tr>";
       }
@@ -2767,7 +2974,7 @@
     }
 
     function saveRecord() {
-      if (!currentUser || (currentUser.role !== "manager" && currentUser.role !== "entry")) return;
+      if (!currentUser || !canEnterOrders(currentUser.roles)) return;
       if (!isCloudReady || !db) initFirebaseSafe();
       if (!isCloudReady || !db) {
         alert("پەیوەندی بە داتابەیسەوە ئامادە نییە.");
@@ -2852,14 +3059,14 @@
     function updateOrderStatus(docId, nextStatus) {
       if (!currentUser || !isCloudReady || !db) return;
 
-      var role = currentUser.role;
-      if (nextStatus === "on_way" && role !== "manager" && role !== "entry") {
-        alert("تەنیا مەنێجەر یان کارمەندی داخڵکردن دەتوانێت بیخاتە دۆخی لە ڕێگایە");
+      var roles = currentUser.roles;
+      if (nextStatus === "on_way" && !canEnterOrders(roles)) {
+        alert("تەنیا بەڕێوەبەر یان کارمەندی داخڵکردن دەتوانێت بیخاتە دۆخی لە ڕێگایە");
         return;
       }
 
-      if ((nextStatus === "delivered" || nextStatus === "not_delivered") && role !== "driver" && role !== "manager") {
-        alert("تەنیا شۆفێر یان مەنێجەر دەتوانێت دۆخی وەرگیرا / وەرنەگیرا دیاری بکات");
+      if ((nextStatus === "delivered" || nextStatus === "not_delivered") && !canDriverDeliver(roles)) {
+        alert("تەنیا شۆفێر یان بەڕێوەبەر دەتوانێت دۆخی وەرگیرا / وەرنەگیرا دیاری بکات");
         return;
       }
 
@@ -2869,7 +3076,7 @@
         statusUpdatedBy: currentUser.username
       };
 
-      if (role === "driver") updateData.driverName = currentUser.username;
+      if (hasRole(roles, "driver")) updateData.driverName = currentUser.username;
       if (nextStatus === "delivered") updateData.paymentStatus = "unpaid";
 
       db.collection("orders").doc(docId).update(updateData).catch(function(err) {
@@ -2878,8 +3085,8 @@
     }
 
     function updatePaymentStatus(docId, nextPaymentStatus) {
-      if (!currentUser || !canManagePayments(currentUser.role)) {
-        alert("تەنیا ژمێریار و مەنێجەر دەتوانن دۆخی پەیمێنت و ئەن پەیمێنت دیاری بکەن");
+      if (!currentUser || !canManagePayments(currentUser.roles)) {
+        alert("تەنیا ژمێریار و بەڕێوەبەر دەتوانن دۆخی پەیمێنت و ئەن پەیمێنت دیاری بکەن");
         return;
       }
       if (!isCloudReady || !db) return;
@@ -2900,7 +3107,7 @@
     }
 
     function editRecordById(docId) {
-      if (!currentUser || (currentUser.role !== "manager" && currentUser.role !== "entry")) return;
+      if (!currentUser || !canEnterOrders(currentUser.roles)) return;
       var r = records.find(function(item) { return item.id === docId; });
       if (!r) return;
 
@@ -2928,8 +3135,8 @@
     }
 
     function deleteRecordById(docId) {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت تۆمار بسڕێتەوە");
+      if (!currentUser || !canDeleteOrders(currentUser.roles)) {
+        alert("تەنیا بەڕێوەبەر دەتوانێت تۆمار بسڕێتەوە");
         return;
       }
       if (!isCloudReady || !db) return;
@@ -2955,7 +3162,7 @@
 
     function renderManagerPaymentSection() {
       var tbodyEl = document.getElementById("payment-rows");
-      if (!tbodyEl || !currentUser || !canManagePayments(currentUser.role)) return;
+      if (!tbodyEl || !currentUser || !canManagePayments(currentUser.roles)) return;
 
       var deliveredOrders = records.filter(function(item) {
         var isDelivered = normalizeStatus(item.status) === "delivered";
@@ -3008,11 +3215,12 @@
       var listTitleEl = document.getElementById("list-title");
       var html = "";
 
-      var role = currentUser ? currentUser.role : null;
-      var canManageOrEntry = role === "manager" || role === "entry";
-      var canDelete = role === "manager";
-      var canDriverAction = role === "driver" || role === "manager";
-      var canPayAction = canManagePayments(role);
+      var roles = currentUser ? currentUser.roles : [];
+      var canManageOrEntry = canEnterOrders(roles);
+      var canDelete = canDeleteOrders(roles);
+      var canDriverAction = canDriverDeliver(roles);
+      var canPayAction = canManagePayments(roles);
+      var isOnlyDriver = hasRole(roles, "driver") && !canManageOrEntry && !canPayAction && !canSeeFinance(roles);
 
       var visibleRecords = records.filter(function(item) {
         var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
@@ -3063,7 +3271,7 @@
           actionButtons += "<button type='button' class='btn-payment' data-set-payment='paid' data-order-id='" + safeId + "'>پەیمێنت</button>";
           actionButtons += "<button type='button' class='btn-unpayment' data-set-payment='unpaid' data-order-id='" + safeId + "'>ئەن پەیمێنت</button>";
         }
-        if (role !== "driver") {
+        if (!isOnlyDriver) {
           actionButtons += "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
         }
         if (canManageOrEntry) {
@@ -3201,9 +3409,13 @@
     });
 
     document.addEventListener("change", function(e) {
-      var roleSelect = e.target.closest("[data-role-select]");
-      if (roleSelect) {
-        changeUserRole(roleSelect.getAttribute("data-role-select"), roleSelect.value);
+      var roleToggle = e.target.closest("[data-user-role-toggle]");
+      if (roleToggle) {
+        toggleUserRole(
+          roleToggle.getAttribute("data-user-role-toggle"),
+          roleToggle.getAttribute("data-role-code"),
+          roleToggle.checked
+        );
       }
     });
 
@@ -3248,6 +3460,11 @@
       var deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+        return;
+      }
+      var deleteStockLogBtn = e.target.closest("[data-delete-stock-log]");
+      if (deleteStockLogBtn) {
+        deleteStockLogById(deleteStockLogBtn.getAttribute("data-delete-stock-log"));
         return;
       }
       var editExpenseBtn = e.target.closest("[data-edit-expense]");
