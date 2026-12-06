@@ -143,7 +143,7 @@
       position: absolute;
       top: 48px;
       left: 0;
-      min-width: 235px;
+      min-width: 245px;
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 12px;
@@ -376,11 +376,15 @@
 
     .dash-finance-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 960px) {
+      .dash-finance-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
       .dash-finance-bar { grid-template-columns: 1fr; }
     }
 
@@ -668,7 +672,8 @@
       min-width: 1040px;
     }
 
-    #users-section table {
+    #users-section table,
+    #expenses-section table {
       min-width: 720px;
     }
 
@@ -860,7 +865,7 @@
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <div class="field-group">
           <label>ناوی بەکارهێنەر (Username)</label>
-          <input id="login-user" type="text" placeholder="بۆ نموونە: gharib یان driver" autocomplete="username" />
+          <input id="login-user" type="text" placeholder="بۆ نموونە: gharib یان accountant" autocomplete="username" />
         </div>
         <div class="field-group">
           <label>تێپەڕەوشە (Password)</label>
@@ -886,6 +891,7 @@
             <button type="button" class="drawer-item active" data-section-tab="entry" id="tab-entry">بەشی داخڵکردن</button>
             <button type="button" class="drawer-item" data-section-tab="records" id="tab-records">بەشی تۆمارەکان</button>
             <button type="button" class="drawer-item" data-section-tab="payment" id="tab-payment">بەشی پەیمێنت</button>
+            <button type="button" class="drawer-item" data-section-tab="expenses" id="tab-expenses">بەشی مەسروفات</button>
             <button type="button" class="drawer-item" data-section-tab="users" id="tab-users">بەڕێوەبردنی ئەکاوەنتەکان</button>
           </div>
         </div>
@@ -962,6 +968,10 @@
           <div class="payment-stat unpaid-box">
             <div class="stat-label">پارەی ماوە (ئەن پەیمێنت)</div>
             <div class="stat-val" id="dash-pay-unpaid">***</div>
+          </div>
+          <div class="payment-stat unpaid-box">
+            <div class="stat-label">کۆی مەسروفات</div>
+            <div class="stat-val" id="dash-total-expenses">***</div>
           </div>
           <div class="payment-stat">
             <div class="stat-label">تێکڕای نرخی هەر ئۆردەرێک</div>
@@ -1097,7 +1107,7 @@
       </div>
 
       <div id="manager-payment-section" class="card" data-page-section="payment" style="display: none;">
-        <h2>بەشی پەیمێنت (ئۆردەرە وەرگیراوەکانی شۆفێر)</h2>
+        <h2>بەشی پەیمێنت و حیسابات (ئۆردەرە وەرگیراوەکانی شۆفێر)</h2>
 
         <div class="payment-summary">
           <div class="payment-stat">
@@ -1133,6 +1143,79 @@
         </div>
       </div>
 
+      <div id="expenses-section" class="card" data-page-section="expenses" style="display: none;">
+        <h2>بەشی مەسروفات و خەرجییەکان (ژمێریار و مەنێجەر)</h2>
+
+        <div class="payment-summary">
+          <div class="payment-stat">
+            <div class="stat-label">ژمارەی مەسروفەکان</div>
+            <div class="stat-val" id="exp-count-all">0</div>
+          </div>
+          <div class="payment-stat unpaid-box">
+            <div class="stat-label">کۆی گشتی مەسروفات</div>
+            <div class="stat-val" id="exp-sum-all">0</div>
+          </div>
+          <div class="payment-stat paid-box">
+            <div class="stat-label">پوختەی بەروار</div>
+            <div class="stat-val" id="exp-scope-val">هەموو ڕۆژەکان</div>
+          </div>
+        </div>
+
+        <div class="fish-section" id="expense-form-box" style="margin-top: 0; margin-bottom: 18px;">
+          <div class="fish-section-title" id="expense-form-title">زیادکردنی مەسروفی نوێ</div>
+          <div class="grid">
+            <div class="field-group">
+              <label for="expense-paid-for">ئەو شتەی پارەی پێدراوە</label>
+              <input id="expense-paid-for" type="text" placeholder="بۆ نموونە: کرێی کارەبا، سەهۆڵ، پاککەرەوە..." />
+            </div>
+
+            <div class="field-group">
+              <label for="expense-amount">بڕە پارە</label>
+              <input id="expense-amount" type="number" step="0.01" min="0" placeholder="بۆ نموونە: 25000" />
+            </div>
+
+            <div class="field-group">
+              <label for="expense-date">بەروار</label>
+              <input id="expense-date" type="date" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="field-group">
+              <label for="expense-category">جۆری خەرجی (ئارەزوومەندانە)</label>
+              <input id="expense-category" type="text" placeholder="بۆ نموونە: خزمەتگوزاری، پێداویستی، دلیڤەری..." />
+            </div>
+
+            <div class="field-group">
+              <label for="expense-note">تێبینی (ئارەزوومەندانە)</label>
+              <input id="expense-note" type="text" placeholder="تێبینی زیاتر دەربارەی مەسروفەکە" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 14px;">
+            <button id="expense-submit-btn" type="button" class="btn-add" onclick="saveExpenseForm()">تۆمارکردنی مەسروف</button>
+            <button id="expense-cancel-btn" type="button" class="btn-cancel" onclick="cancelEditExpense()">پاشگەزبوونەوە</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>بەروار</th>
+                <th>ئەو شتەی پارەی پێدراوە</th>
+                <th>جۆری خەرجی</th>
+                <th>بڕە پارە</th>
+                <th>تێبینی</th>
+                <th>تۆمارکراو لەلایەن</th>
+                <th>کردارەکان</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="users-section" class="card" data-page-section="users" style="display: none;">
         <h2>بەڕێوەبردنی ئەکاوەنتەکان و پێدانی ڕۆڵ (تایبەت بە مەنێجەر)</h2>
 
@@ -1154,6 +1237,7 @@
               <select id="new-user-role">
                 <option value="entry">کارمەندی داخڵکردن و دەستکاری</option>
                 <option value="driver">شۆفێر / گەیاندن</option>
+                <option value="accountant">ژمێریار</option>
                 <option value="viewer">کارمەندی بینین تەنیا</option>
                 <option value="manager">مەنێجەر</option>
               </select>
@@ -1209,6 +1293,7 @@
     var isCloudReady = false;
     var unsubscribeOrders = null;
     var unsubscribeUsers = null;
+    var unsubscribeExpenses = null;
 
     function initFirebaseSafe() {
       try {
@@ -1228,31 +1313,35 @@
     initFirebaseSafe();
 
     var ROLE_LABELS = {
-      "manager": "مەنێجەر",
-      "entry":   "کارمەندی داخڵکردن و دەستکاری",
-      "viewer":  "کارمەندی بینین تەنیا",
-      "driver":  "شۆفێر / گەیاندن"
+      "manager":    "مەنێجەر",
+      "entry":      "کارمەندی داخڵکردن و دەستکاری",
+      "accountant": "ژمێریار",
+      "viewer":     "کارمەندی بینین تەنیا",
+      "driver":     "شۆفێر / گەیاندن"
     };
 
     var DEFAULT_ACCOUNTS = {
-      "gharib": { pass: "g321",  role: "manager", builtIn: true },
-      "ahmed":  { pass: "Ah321", role: "entry",   builtIn: true },
-      "hawkar": { pass: "H321",  role: "viewer",  builtIn: true },
-      "driver": { pass: "D321",  role: "driver",  builtIn: true }
+      "gharib":     { pass: "g321",  role: "manager",    builtIn: true },
+      "ahmed":      { pass: "Ah321", role: "entry",      builtIn: true },
+      "accountant": { pass: "A321",  role: "accountant", builtIn: true },
+      "hawkar":     { pass: "H321",  role: "viewer",     builtIn: true },
+      "driver":     { pass: "D321",  role: "driver",     builtIn: true }
     };
 
     var roleOverrides = {};
     var customAccounts = {};
     var editingAccountKey = null;
+    var editingExpenseId = null;
     var currentUser = null;
     var editDocId = null;
     var records = [];
+    var expenses = [];
     var selectedDayPage = "ALL";
     var selectedStatusFilter = "ALL";
     var activeSection = "dashboard";
 
     function normalizeRole(role) {
-      if (role === "manager" || role === "entry" || role === "viewer" || role === "driver") {
+      if (role === "manager" || role === "entry" || role === "accountant" || role === "viewer" || role === "driver") {
         return role;
       }
       return "viewer";
@@ -1262,6 +1351,18 @@
       var r = normalizeRole(role);
       var base = ROLE_LABELS[r] || r;
       return username ? (base + " (" + username + ")") : base;
+    }
+
+    function canSeeFinance(role) {
+      return role === "manager" || role === "accountant";
+    }
+
+    function canManagePayments(role) {
+      return role === "manager" || role === "accountant";
+    }
+
+    function canManageExpenses(role) {
+      return role === "manager" || role === "accountant";
     }
 
     function getAllAccountsMap() {
@@ -1358,16 +1459,21 @@
       if (!currentUser) return;
       var role = currentUser.role;
       var canEnter = role === "manager" || role === "entry";
+      var canPay = canManagePayments(role);
+      var canExp = canManageExpenses(role);
       var canManagerOnly = role === "manager";
 
       document.getElementById("tab-dashboard").style.display = "block";
       document.getElementById("tab-entry").style.display = canEnter ? "block" : "none";
       document.getElementById("tab-records").style.display = "block";
-      document.getElementById("tab-payment").style.display = canManagerOnly ? "block" : "none";
+      document.getElementById("tab-payment").style.display = canPay ? "block" : "none";
+      document.getElementById("tab-expenses").style.display = canExp ? "block" : "none";
       document.getElementById("tab-users").style.display = canManagerOnly ? "block" : "none";
 
       if (activeSection === "entry" && !canEnter) activeSection = "dashboard";
-      if ((activeSection === "payment" || activeSection === "users") && !canManagerOnly) activeSection = "dashboard";
+      if (activeSection === "payment" && !canPay) activeSection = "dashboard";
+      if (activeSection === "expenses" && !canExp) activeSection = "dashboard";
+      if (activeSection === "users" && !canManagerOnly) activeSection = "dashboard";
 
       var navTabs = document.querySelectorAll("#drawer-menu .drawer-item");
       for (var i = 0; i < navTabs.length; i++) {
@@ -1378,7 +1484,8 @@
       document.getElementById("dashboard-section").style.display = activeSection === "dashboard" ? "block" : "none";
       document.getElementById("form-card").style.display = (activeSection === "entry" && canEnter) ? "block" : "none";
       document.getElementById("records-section").style.display = activeSection === "records" ? "block" : "none";
-      document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canManagerOnly) ? "block" : "none";
+      document.getElementById("manager-payment-section").style.display = (activeSection === "payment" && canPay) ? "block" : "none";
+      document.getElementById("expenses-section").style.display = (activeSection === "expenses" && canExp) ? "block" : "none";
       document.getElementById("users-section").style.display = (activeSection === "users" && canManagerOnly) ? "block" : "none";
     }
 
@@ -1393,6 +1500,8 @@
         renderTable();
       } else if (activeSection === "payment") {
         renderManagerPaymentSection();
+      } else if (activeSection === "expenses") {
+        renderExpensesSection();
       } else if (activeSection === "users") {
         renderUsersSection();
       }
@@ -1407,9 +1516,13 @@
       var dashEl = document.getElementById("dashboard-section");
       if (!dashEl || !currentUser) return;
 
-      var isManager = currentUser.role === "manager";
+      var hasFinance = canSeeFinance(currentUser.role);
 
       var scoped = records.filter(function(item) {
+        return selectedDayPage === "ALL" || item.date === selectedDayPage;
+      });
+
+      var scopedExpenses = expenses.filter(function(item) {
         return selectedDayPage === "ALL" || item.date === selectedDayPage;
       });
 
@@ -1470,6 +1583,11 @@
         } else if (st === "not_delivered") cNotDelivered++;
       }
 
+      var totalExpensesSum = 0;
+      for (var eIdx = 0; eIdx < scopedExpenses.length; eIdx++) {
+        totalExpensesSum += parseFloat(scopedExpenses[eIdx].amount) || 0;
+      }
+
       var avgOrder = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
       document.getElementById("dash-total-orders").textContent = totalOrders;
@@ -1477,18 +1595,19 @@
       document.getElementById("dash-total-kg").textContent = formatNumber(totalKg) + " کیلۆ";
       document.getElementById("dash-kg-breakdown").textContent = "سوور: " + formatNumber(redKgSum) + " | سپی: " + formatNumber(whiteKgSum);
 
-      document.getElementById("dash-total-revenue").textContent = isManager ? formatNumber(totalRevenue) : "***";
-      document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + (isManager ? formatNumber(totalDelivery) : "***");
-      document.getElementById("dash-total-discount").textContent = isManager ? formatNumber(totalDiscount) : "***";
+      document.getElementById("dash-total-revenue").textContent = hasFinance ? formatNumber(totalRevenue) : "***";
+      document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + (hasFinance ? formatNumber(totalDelivery) : "***");
+      document.getElementById("dash-total-discount").textContent = hasFinance ? formatNumber(totalDiscount) : "***";
 
       document.getElementById("dash-st-pending").textContent = cPending;
       document.getElementById("dash-st-onway").textContent = cOnWay;
       document.getElementById("dash-st-delivered").textContent = cDelivered;
       document.getElementById("dash-st-notdelivered").textContent = cNotDelivered;
 
-      document.getElementById("dash-pay-paid").textContent = isManager ? formatNumber(paidSum) : "***";
-      document.getElementById("dash-pay-unpaid").textContent = isManager ? formatNumber(unpaidSum) : "***";
-      document.getElementById("dash-avg-order").textContent = isManager ? formatNumber(avgOrder) : "***";
+      document.getElementById("dash-pay-paid").textContent = hasFinance ? formatNumber(paidSum) : "***";
+      document.getElementById("dash-pay-unpaid").textContent = hasFinance ? formatNumber(unpaidSum) : "***";
+      document.getElementById("dash-total-expenses").textContent = hasFinance ? formatNumber(totalExpensesSum) : "***";
+      document.getElementById("dash-avg-order").textContent = hasFinance ? formatNumber(avgOrder) : "***";
     }
 
     function selectDayPage(dayVal) {
@@ -1501,9 +1620,14 @@
       if (dateInput && selectedDayPage !== "ALL" && editDocId === null) {
         dateInput.value = selectedDayPage;
       }
+      var expDateInput = document.getElementById("expense-date");
+      if (expDateInput && selectedDayPage !== "ALL" && editingExpenseId === null) {
+        expDateInput.value = selectedDayPage;
+      }
       renderDayTabs();
       renderTable();
       renderManagerPaymentSection();
+      renderExpensesSection();
       renderDashboard();
     }
 
@@ -1520,6 +1644,9 @@
       var daySet = {};
       for (var i = 0; i < records.length; i++) {
         if (records[i].date) daySet[records[i].date] = true;
+      }
+      for (var j = 0; j < expenses.length; j++) {
+        if (expenses[j].date) daySet[expenses[j].date] = true;
       }
       if (selectedDayPage && selectedDayPage !== "ALL") daySet[selectedDayPage] = true;
       return Object.keys(daySet).sort().reverse();
@@ -1540,6 +1667,210 @@
       }
 
       tabsContainer.innerHTML = html;
+    }
+
+    function resetExpenseForm() {
+      editingExpenseId = null;
+      var paidForEl = document.getElementById("expense-paid-for");
+      var amountEl = document.getElementById("expense-amount");
+      var dateEl = document.getElementById("expense-date");
+      var catEl = document.getElementById("expense-category");
+      var noteEl = document.getElementById("expense-note");
+      var titleEl = document.getElementById("expense-form-title");
+      var submitBtn = document.getElementById("expense-submit-btn");
+      var cancelBtn = document.getElementById("expense-cancel-btn");
+
+      if (paidForEl) paidForEl.value = "";
+      if (amountEl) amountEl.value = "";
+      if (dateEl) dateEl.value = selectedDayPage !== "ALL" ? selectedDayPage : getTodayDate();
+      if (catEl) catEl.value = "";
+      if (noteEl) noteEl.value = "";
+      if (titleEl) titleEl.textContent = "زیادکردنی مەسروفی نوێ";
+      if (submitBtn) submitBtn.textContent = "تۆمارکردنی مەسروف";
+      if (cancelBtn) cancelBtn.style.display = "none";
+    }
+
+    function editExpenseById(docId) {
+      if (!currentUser || !canManageExpenses(currentUser.role)) {
+        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف دەستکاری بکەن");
+        return;
+      }
+
+      var exp = expenses.find(function(item) { return item.id === docId; });
+      if (!exp) return;
+
+      editingExpenseId = exp.id;
+      document.getElementById("expense-paid-for").value = exp.paidFor || "";
+      document.getElementById("expense-amount").value = exp.amount != null ? exp.amount : "";
+      document.getElementById("expense-date").value = exp.date || getTodayDate();
+      document.getElementById("expense-category").value = exp.category || "";
+      document.getElementById("expense-note").value = exp.note || "";
+      document.getElementById("expense-form-title").textContent = "دەستکاریکردنی مەسروف";
+      document.getElementById("expense-submit-btn").textContent = "پاشەکەوتکردنی گۆڕانکاری مەسروف";
+      document.getElementById("expense-cancel-btn").style.display = "inline-block";
+      selectSection("expenses");
+      document.getElementById("expenses-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelEditExpense() {
+      resetExpenseForm();
+    }
+
+    function saveExpenseForm() {
+      if (!currentUser || !canManageExpenses(currentUser.role)) {
+        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف زیاد بکەن");
+        return;
+      }
+
+      var paidForVal = String(document.getElementById("expense-paid-for").value || "").trim();
+      var amountVal = parseFloat(document.getElementById("expense-amount").value) || 0;
+      var dateVal = document.getElementById("expense-date").value || getTodayDate();
+      var categoryVal = String(document.getElementById("expense-category").value || "").trim();
+      var noteVal = String(document.getElementById("expense-note").value || "").trim();
+
+      if (!paidForVal) {
+        alert("تکایە بنووسە ئەم پارەیە بۆ چی دراوە (ئەو شتەی پارەی پێدراوە)");
+        return;
+      }
+
+      if (amountVal <= 0) {
+        alert("تکایە بڕە پارەی مەسروف بە دروستی بنووسە");
+        return;
+      }
+
+      var payload = {
+        paidFor: paidForVal,
+        amount: formatNumber(amountVal),
+        date: dateVal,
+        category: categoryVal || "گشتی",
+        note: noteVal,
+        updatedAt: Date.now(),
+        updatedBy: currentUser.username
+      };
+
+      if (!isCloudReady || !db) initFirebaseSafe();
+
+      if (isCloudReady && db) {
+        if (editingExpenseId === null) {
+          payload.createdAt = Date.now();
+          payload.createdBy = currentUser.username;
+          db.collection("expenses").add(payload).then(function() {
+            resetExpenseForm();
+          }).catch(function(err) {
+            alert("هەڵە لە پاشەکەوتکردنی مەسروف: " + err.message);
+          });
+        } else {
+          db.collection("expenses").doc(editingExpenseId).update(payload).then(function() {
+            resetExpenseForm();
+          }).catch(function(err) {
+            alert("هەڵە لە نوێکردنەوەی مەسروف: " + err.message);
+          });
+        }
+      } else {
+        if (editingExpenseId === null) {
+          payload.id = "local_exp_" + Date.now();
+          payload.createdAt = Date.now();
+          payload.createdBy = currentUser.username;
+          expenses.unshift(payload);
+        } else {
+          for (var i = 0; i < expenses.length; i++) {
+            if (expenses[i].id === editingExpenseId) {
+              expenses[i] = Object.assign({}, expenses[i], payload);
+              break;
+            }
+          }
+        }
+        resetExpenseForm();
+        renderExpensesSection();
+        renderDashboard();
+      }
+    }
+
+    function deleteExpenseById(docId) {
+      if (!currentUser || !canManageExpenses(currentUser.role)) {
+        alert("تەنیا ژمێریار و مەنێجەر دەتوانن مەسروف بسڕنەوە");
+        return;
+      }
+
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەم مەسروفە؟")) return;
+
+      if (editingExpenseId === docId) {
+        resetExpenseForm();
+      }
+
+      if (isCloudReady && db) {
+        db.collection("expenses").doc(docId).delete().catch(function(err) {
+          alert("هەڵە لە سڕینەوەی مەسروف: " + err.message);
+        });
+      } else {
+        expenses = expenses.filter(function(item) { return item.id !== docId; });
+        renderExpensesSection();
+        renderDashboard();
+      }
+    }
+
+    function renderExpensesSection() {
+      var tbodyEl = document.getElementById("expenses-rows");
+      if (!tbodyEl || !currentUser || !canManageExpenses(currentUser.role)) return;
+
+      var scopedExpenses = expenses.filter(function(item) {
+        return selectedDayPage === "ALL" || item.date === selectedDayPage;
+      });
+
+      var totalAmt = 0;
+      var html = "";
+
+      for (var i = 0; i < scopedExpenses.length; i++) {
+        var exp = scopedExpenses[i];
+        var safeId = escapeHtml(exp.id || "");
+        var amt = parseFloat(exp.amount) || 0;
+        totalAmt += amt;
+
+        html += "<tr>" +
+          "<td>" + escapeHtml(exp.date || "") + "</td>" +
+          "<td><strong>" + escapeHtml(exp.paidFor || "") + "</strong></td>" +
+          "<td>" + escapeHtml(exp.category || "گشتی") + "</td>" +
+          "<td><strong>" + escapeHtml(formatNumber(amt)) + "</strong></td>" +
+          "<td>" + escapeHtml(exp.note || "—") + "</td>" +
+          "<td>" + escapeHtml(exp.createdBy || exp.updatedBy || "") + "</td>" +
+          "<td><div class='actions'>" +
+            "<button type='button' class='btn-edit' data-edit-expense='" + safeId + "'>ئیدیت</button>" +
+            "<button type='button' class='btn-delete' data-delete-expense='" + safeId + "'>سڕینەوە</button>" +
+          "</div></td>" +
+        "</tr>";
+      }
+
+      if (scopedExpenses.length === 0) {
+        html = "<tr><td colspan='7' style='text-align:center; color:#64748b; padding:20px;'>هیچ مەسروفێک تۆمار نەکراوە لەم مەودایەدا</td></tr>";
+      }
+
+      tbodyEl.innerHTML = html;
+      document.getElementById("exp-count-all").textContent = scopedExpenses.length;
+      document.getElementById("exp-sum-all").textContent = formatNumber(totalAmt);
+      document.getElementById("exp-scope-val").textContent = selectedDayPage === "ALL" ? "هەموو ڕۆژەکان" : selectedDayPage;
+    }
+
+    function startExpensesSync() {
+      if (!isCloudReady || !db) initFirebaseSafe();
+      if (!isCloudReady || !db) return;
+
+      if (typeof unsubscribeExpenses === "function") {
+        unsubscribeExpenses();
+      }
+
+      unsubscribeExpenses = db.collection("expenses").orderBy("createdAt", "desc").onSnapshot(function(snapshot) {
+        expenses = [];
+        snapshot.forEach(function(doc) {
+          var d = doc.data() || {};
+          d.id = doc.id;
+          expenses.push(d);
+        });
+        renderDayTabs();
+        renderExpensesSection();
+        renderDashboard();
+      }, function(err) {
+        console.error("Expenses snapshot error:", err);
+      });
     }
 
     function startUsersSync() {
@@ -1585,6 +1916,7 @@
             applySectionVisibility();
             renderTable();
             renderManagerPaymentSection();
+            renderExpensesSection();
             renderDashboard();
           }
         }
@@ -1609,6 +1941,7 @@
       }
 
       startUsersSync();
+      startExpensesSync();
 
       if (typeof unsubscribeOrders === "function") unsubscribeOrders();
 
@@ -1696,6 +2029,11 @@
         activeSection = "dashboard";
         selectStatusFilter("ALL");
         resetForm();
+        resetExpenseForm();
+      } else if (currentUser.role === "accountant") {
+        activeSection = "dashboard";
+        selectStatusFilter("ALL");
+        resetExpenseForm();
       } else if (currentUser.role === "driver") {
         activeSection = "records";
         selectStatusFilter("on_way");
@@ -1709,6 +2047,7 @@
       renderDayTabs();
       renderTable();
       renderManagerPaymentSection();
+      renderExpensesSection();
       renderUsersSection();
       renderDashboard();
 
@@ -1728,10 +2067,16 @@
         unsubscribeUsers();
         unsubscribeUsers = null;
       }
+      if (typeof unsubscribeExpenses === "function") {
+        unsubscribeExpenses();
+        unsubscribeExpenses = null;
+      }
       currentUser = null;
       editDocId = null;
       editingAccountKey = null;
+      editingExpenseId = null;
       records = [];
+      expenses = [];
       selectedDayPage = "ALL";
       selectedStatusFilter = "ALL";
       activeSection = "dashboard";
@@ -1975,6 +2320,7 @@
           "<select data-role-select='" + safeUser + "' style='padding:6px 10px; font-size:13px; max-width:240px;'>" +
             "<option value='entry'" + (acc.role === "entry" ? " selected" : "") + ">کارمەندی داخڵکردن و دەستکاری</option>" +
             "<option value='driver'" + (acc.role === "driver" ? " selected" : "") + ">شۆفێر / گەیاندن</option>" +
+            "<option value='accountant'" + (acc.role === "accountant" ? " selected" : "") + ">ژمێریار</option>" +
             "<option value='viewer'" + (acc.role === "viewer" ? " selected" : "") + ">کارمەندی بینین تەنیا</option>" +
             "<option value='manager'" + (acc.role === "manager" ? " selected" : "") + ">مەنێجەر</option>" +
           "</select>";
@@ -2149,8 +2495,8 @@
     }
 
     function updatePaymentStatus(docId, nextPaymentStatus) {
-      if (!currentUser || currentUser.role !== "manager") {
-        alert("تەنیا مەنێجەر دەتوانێت دۆخی پەیمێنت و ئەن پەیمێنت دیاری بکات");
+      if (!currentUser || !canManagePayments(currentUser.role)) {
+        alert("تەنیا ژمێریار و مەنێجەر دەتوانن دۆخی پەیمێنت و ئەن پەیمێنت دیاری بکەن");
         return;
       }
       if (!isCloudReady || !db) return;
@@ -2240,7 +2586,7 @@
 
     function renderManagerPaymentSection() {
       var tbodyEl = document.getElementById("payment-rows");
-      if (!tbodyEl || !currentUser || currentUser.role !== "manager") return;
+      if (!tbodyEl || !currentUser || !canManagePayments(currentUser.role)) return;
 
       var deliveredOrders = records.filter(function(item) {
         var isDelivered = normalizeStatus(item.status) === "delivered";
@@ -2297,6 +2643,7 @@
       var canManageOrEntry = role === "manager" || role === "entry";
       var canDelete = role === "manager";
       var canDriverAction = role === "driver" || role === "manager";
+      var canPayAction = canManagePayments(role);
 
       var visibleRecords = records.filter(function(item) {
         var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
@@ -2343,7 +2690,7 @@
           actionButtons += "<button type='button' class='btn-received' data-set-status='delivered' data-order-id='" + safeId + "'>وەرگیرا</button>";
           actionButtons += "<button type='button' class='btn-not-received' data-set-status='not_delivered' data-order-id='" + safeId + "'>وەرنەگیرا</button>";
         }
-        if (role === "manager" && st === "delivered") {
+        if (canPayAction && st === "delivered") {
           actionButtons += "<button type='button' class='btn-payment' data-set-payment='paid' data-order-id='" + safeId + "'>پەیمێنت</button>";
           actionButtons += "<button type='button' class='btn-unpayment' data-set-payment='unpaid' data-order-id='" + safeId + "'>ئەن پەیمێنت</button>";
         }
@@ -2518,6 +2865,16 @@
       var deleteBtn = e.target.closest("[data-delete-id]");
       if (deleteBtn) {
         deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+        return;
+      }
+      var editExpenseBtn = e.target.closest("[data-edit-expense]");
+      if (editExpenseBtn) {
+        editExpenseById(editExpenseBtn.getAttribute("data-edit-expense"));
+        return;
+      }
+      var deleteExpenseBtn = e.target.closest("[data-delete-expense]");
+      if (deleteExpenseBtn) {
+        deleteExpenseById(deleteExpenseBtn.getAttribute("data-delete-expense"));
         return;
       }
       var editUserBtn = e.target.closest("[data-edit-user]");
