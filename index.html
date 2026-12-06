@@ -16,6 +16,30 @@
       padding: 16px;
     }
 
+    .toast-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .header-box {
       position: relative;
       text-align: center;
@@ -378,6 +402,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
+      margin-bottom: 16px;
     }
 
     @media (max-width: 960px) {
@@ -386,6 +411,33 @@
 
     @media (max-width: 560px) {
       .dash-finance-bar { grid-template-columns: 1fr; }
+    }
+
+    .shift-summary-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .shift-summary-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .shift-summary-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
     }
 
     .fish-section {
@@ -459,6 +511,12 @@
       background-color: #f1f5f9;
       font-weight: bold;
       color: #0f172a;
+    }
+
+    .search-input-box {
+      max-width: 300px;
+      padding: 8px 12px;
+      font-size: 14px;
     }
 
     .pass-edit-row {
@@ -930,6 +988,8 @@
   </style>
 </head>
 <body>
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
   <div class="no-print">
     <div id="header-box" class="header-box">
       <div class="logo-ornament">
@@ -1023,7 +1083,7 @@
           <div class="kpi-card red" id="dash-discount-card">
             <div class="kpi-title">کۆی دیسکاوەنت</div>
             <div class="kpi-value" id="dash-total-discount">***</div>
-            <div class="kpi-sub">کۆی داشکاندنەکان</div>
+            <div class="kpi-sub" id="dash-returned-kg-sub">گەڕاوەی وەرنەگیراو: 0 کیلۆ</div>
           </div>
         </div>
 
@@ -1065,6 +1125,14 @@
           <div class="payment-stat">
             <div class="stat-label">تێکڕای نرخی هەر ئۆردەرێک</div>
             <div class="stat-val" id="dash-avg-order">***</div>
+          </div>
+        </div>
+
+        <div class="shift-summary-box" id="dash-shift-summary">
+          <div class="shift-summary-title">پوختەی کۆتایی ڕۆژ / شەفت</div>
+          <div class="shift-summary-items">
+            <span id="shift-net-val">پوختەی داهات دوای مەسروف: ***</span>
+            <span id="shift-driver-cash-val">پارەی لە دەستی شۆفێر (ئەن پەیمێنت): ***</span>
           </div>
         </div>
       </div>
@@ -1153,7 +1221,6 @@
           <button id="cancel-btn" type="button" class="btn-cancel" onclick="cancelEdit()">پاشگەزبوونەوە</button>
         </div>
       </div>
-
       <div id="stock-section" class="card" data-page-section="stock" style="display: none;">
         <h2>بەشی مەخزەن و کیلۆی کاڵاکان (یەکسانی و کەمکردنەوەی ئۆتۆماتیک)</h2>
 
@@ -1239,6 +1306,8 @@
             <button type="button" class="status-tab" data-status-filter="delivered">وەرگیرا</button>
             <button type="button" class="status-tab" data-status-filter="not_delivered">وەرنەگیرا</button>
           </div>
+
+          <input id="records-search" type="text" class="search-input-box" placeholder="گەڕان بە ناو، مۆبایل، ناونیشان..." oninput="renderTable()" />
         </div>
 
         <div class="day-summary" id="day-summary"></div>
@@ -1268,6 +1337,14 @@
 
       <div id="manager-payment-section" class="card" data-page-section="payment" style="display: none;">
         <h2>بەشی پەیمێنت و حیسابات (ئۆردەرە وەرگیراوەکانی شۆفێر)</h2>
+
+        <div class="status-toolbar">
+          <div class="status-tabs" id="payment-filter-tabs">
+            <button type="button" class="status-tab active" data-pay-filter="ALL">هەموو وەرگیراوەکان</button>
+            <button type="button" class="status-tab" data-pay-filter="paid">پەیمێنت</button>
+            <button type="button" class="status-tab" data-pay-filter="unpaid">ئەن پەیمێنت</button>
+          </div>
+        </div>
 
         <div class="payment-summary">
           <div class="payment-stat">
@@ -1474,6 +1551,7 @@
     var unsubscribeExpenses = null;
     var unsubscribeStock = null;
     var unsubscribeStockMain = null;
+    var toastTimer = null;
 
     var roleOverrides = {};
     var passwordOverrides = {};
@@ -1492,7 +1570,19 @@
     };
     var selectedDayPage = "ALL";
     var selectedStatusFilter = "ALL";
+    var selectedPaymentFilter = "ALL";
     var activeSection = "dashboard";
+
+    function showToast(msg) {
+      var el = document.getElementById("toast-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        el.classList.remove("show");
+      }, 2600);
+    }
 
     function initFirebaseSafe() {
       try {
@@ -1794,6 +1884,7 @@
         stockHistory.unshift(Object.assign({ id: "local_st_" + nowTs }, logItem));
         updateStockUI();
         renderDashboard();
+        showToast("مەخزەن نوێکرایەوە.");
       }
 
       if (!isCloudReady || !db) initFirebaseSafe();
@@ -1809,6 +1900,7 @@
         }).then(function() {
           updateStockUI();
           renderDashboard();
+          showToast("مەخزەن لە داتابەیس نوێکرایەوە.");
         }).catch(function(err) {
           alert("هەڵە لە پاشەکەوتکردنی کیلۆی مەخزەن: " + err.message);
         });
@@ -1846,6 +1938,7 @@
         stockHistory = stockHistory.filter(function(item) { return item.id !== logId; });
         updateStockUI();
         renderDashboard();
+        showToast("تۆماری کۆگا سڕدرایەوە.");
       }
 
       if (!isCloudReady || !db) initFirebaseSafe();
@@ -1861,6 +1954,7 @@
         }).then(function() {
           updateStockUI();
           renderDashboard();
+          showToast("تۆماری کۆگا سڕدرایەوە.");
         }).catch(function(err) {
           alert("هەڵە لە سڕینەوەی تۆماری کۆگا: " + err.message);
         });
@@ -2098,6 +2192,7 @@
       var totalRevenue = 0;
       var totalDelivery = 0;
       var totalDiscount = 0;
+      var returnedKg = 0;
 
       var cPending = 0;
       var cOnWay = 0;
@@ -2113,6 +2208,7 @@
         var deliv = parseFloat(r.delivery) || 0;
         var disc = parseFloat(r.discount) || 0;
         var st = normalizeStatus(r.status);
+        var bk = getOrderKgBreakdown(r);
 
         totalRevenue += rev;
         totalDelivery += deliv;
@@ -2124,7 +2220,10 @@
           cDelivered++;
           if (normalizePaymentStatus(r.paymentStatus) === "paid") paidSum += rev;
           else unpaidSum += rev;
-        } else if (st === "not_delivered") cNotDelivered++;
+        } else if (st === "not_delivered") {
+          cNotDelivered++;
+          returnedKg += bk.total;
+        }
       }
 
       var totalExpensesSum = 0;
@@ -2134,6 +2233,7 @@
 
       var avgOrder = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
       var stockMetrics = computeStockMetrics();
+      var netAfterExpenses = totalRevenue - totalExpensesSum;
 
       document.getElementById("dash-total-orders").textContent = totalOrders;
       document.getElementById("dash-orders-sub").textContent = "وەرگیراو: " + cDelivered + " | لە ڕێگا: " + cOnWay;
@@ -2143,6 +2243,7 @@
       document.getElementById("dash-total-revenue").textContent = hasFinance ? formatNumber(totalRevenue) : "***";
       document.getElementById("dash-delivery-sub").textContent = "دلیڤەری: " + (hasFinance ? formatNumber(totalDelivery) : "***");
       document.getElementById("dash-total-discount").textContent = hasFinance ? formatNumber(totalDiscount) : "***";
+      document.getElementById("dash-returned-kg-sub").textContent = "گەڕاوەی وەرنەگیراو: " + formatNumber(returnedKg) + " کیلۆ";
 
       document.getElementById("dash-st-pending").textContent = cPending;
       document.getElementById("dash-st-onway").textContent = cOnWay;
@@ -2153,6 +2254,9 @@
       document.getElementById("dash-pay-unpaid").textContent = hasFinance ? formatNumber(unpaidSum) : "***";
       document.getElementById("dash-total-expenses").textContent = hasFinance ? formatNumber(totalExpensesSum) : "***";
       document.getElementById("dash-avg-order").textContent = hasFinance ? formatNumber(avgOrder) : "***";
+
+      document.getElementById("shift-net-val").textContent = "پوختەی داهات دوای مەسروف: " + (hasFinance ? formatNumber(netAfterExpenses) : "***");
+      document.getElementById("shift-driver-cash-val").textContent = "پارەی لە دەستی شۆفێر (ئەن پەیمێنت): " + (hasFinance ? formatNumber(unpaidSum) : "***");
     }
 
     function selectDayPage(dayVal) {
@@ -2183,6 +2287,15 @@
         tabs[i].classList.toggle("active", tabs[i].getAttribute("data-status-filter") === selectedStatusFilter);
       }
       renderTable();
+    }
+
+    function selectPaymentFilter(payVal) {
+      selectedPaymentFilter = payVal || "ALL";
+      var tabs = document.querySelectorAll("#payment-filter-tabs .status-tab");
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle("active", tabs[i].getAttribute("data-pay-filter") === selectedPaymentFilter);
+      }
+      renderManagerPaymentSection();
     }
 
     function getAvailableDays() {
@@ -2301,12 +2414,14 @@
           payload.createdBy = currentUser.username;
           db.collection("expenses").add(payload).then(function() {
             resetExpenseForm();
+            showToast("مەسروف پاشەکەوت کرا.");
           }).catch(function(err) {
             alert("هەڵە لە پاشەکەوتکردنی مەسروف: " + err.message);
           });
         } else {
           db.collection("expenses").doc(editingExpenseId).update(payload).then(function() {
             resetExpenseForm();
+            showToast("گۆڕانکاری مەسروف پاشەکەوت کرا.");
           }).catch(function(err) {
             alert("هەڵە لە نوێکردنەوەی مەسروف: " + err.message);
           });
@@ -2328,6 +2443,7 @@
         resetExpenseForm();
         renderExpensesSection();
         renderDashboard();
+        showToast("مەسروف پاشەکەوت کرا.");
       }
     }
 
@@ -2344,13 +2460,16 @@
       }
 
       if (isCloudReady && db) {
-        db.collection("expenses").doc(docId).delete().catch(function(err) {
+        db.collection("expenses").doc(docId).delete().then(function() {
+          showToast("مەسروف سڕدرایەوە.");
+        }).catch(function(err) {
           alert("هەڵە لە سڕینەوەی مەسروف: " + err.message);
         });
       } else {
         expenses = expenses.filter(function(item) { return item.id !== docId; });
         renderExpensesSection();
         renderDashboard();
+        showToast("مەسروف سڕدرایەوە.");
       }
     }
 
@@ -2681,6 +2800,7 @@
       stockPool = { redInitialKg: 0, whiteInitialKg: 0 };
       selectedDayPage = "ALL";
       selectedStatusFilter = "ALL";
+      selectedPaymentFilter = "ALL";
       activeSection = "dashboard";
       closeDrawerMenu();
       document.getElementById("login-pass").value = "";
@@ -2816,7 +2936,7 @@
         };
         resetAccountForm();
         renderUsersSection();
-        alert(messageText);
+        showToast(messageText);
       }
 
       if (!isCloudReady || !db) initFirebaseSafe();
@@ -2829,7 +2949,7 @@
           });
         }
         promiseChain.then(function() {
-          finishSave(oldKey ? "گۆڕانکاری ئەکاوەنت بە سەرکەوتوویی پاشەکەوت کرا." : "ئەکاوەنتی '" + uname + "' بە سەرکەوتوویی دروست کرا.");
+          finishSave(oldKey ? "گۆڕانکاری ئەکاوەنت پاشەکەوت کرا." : "ئەکاوەنتی '" + uname + "' دروست کرا.");
         }).catch(function(err) {
           alert("هەڵە لە پاشەکەوتکردنی ئەکاوەنت لە داتابەیس: " + err.message);
         });
@@ -2870,12 +2990,12 @@
             updatedAt: Date.now(),
             updatedBy: currentUser.username
           }, { merge: true }).then(function() {
-            alert("پاسۆڕدی ئەکاوەنتی '" + key + "' بە سەرکەوتوویی گۆڕدرا.");
+            showToast("پاسۆڕدی '" + key + "' گۆڕدرا.");
           }).catch(function(err) {
             alert("هەڵە لە گۆڕینی پاسۆڕد: " + err.message);
           });
         } else {
-          alert("پاسۆڕدی ئەکاوەنتی '" + key + "' گۆڕدرا.");
+          showToast("پاسۆڕدی '" + key + "' گۆڕدرا.");
         }
         return;
       }
@@ -2895,12 +3015,12 @@
           updatedAt: Date.now(),
           updatedBy: currentUser.username
         }, { merge: true }).then(function() {
-          alert("پاسۆڕدی ئەکاوەنتی '" + key + "' بە سەرکەوتوویی گۆڕدرا.");
+          showToast("پاسۆڕدی '" + key + "' گۆڕدرا.");
         }).catch(function(err) {
           alert("هەڵە لە گۆڕینی پاسۆڕد: " + err.message);
         });
       } else {
-        alert("پاسۆڕدی ئەکاوەنتی '" + key + "' گۆڕدرا.");
+        showToast("پاسۆڕدی '" + key + "' گۆڕدرا.");
       }
     }
 
@@ -2944,6 +3064,7 @@
           applySectionVisibility();
         }
         renderUsersSection();
+        showToast("ڕۆڵەکانی '" + key + "' نوێکرانەوە.");
 
         if (isCloudReady && db) {
           var docData = {
@@ -2977,6 +3098,7 @@
         applySectionVisibility();
       }
       renderUsersSection();
+      showToast("ڕۆڵەکانی '" + key + "' نوێکرانەوە.");
 
       if (isCloudReady && db) {
         db.collection("users").doc(key).set({
@@ -3014,6 +3136,7 @@
       if (DEFAULT_ACCOUNTS[key]) {
         deletedBuiltInAccounts[key] = true;
         renderUsersSection();
+        showToast("ئەکاوەنتی '" + key + "' سڕدرایەوە.");
 
         if (isCloudReady && db) {
           db.collection("users").doc("deleted_" + key).set({
@@ -3034,6 +3157,7 @@
 
       delete customAccounts[key];
       renderUsersSection();
+      showToast("ئەکاوەنتی '" + key + "' سڕدرایەوە.");
 
       if (isCloudReady && db) {
         db.collection("users").doc(key).delete().catch(function(err) {
@@ -3173,6 +3297,29 @@
         return;
       }
 
+      var stockNow = computeStockMetrics();
+      var prevRed = 0;
+      var prevWhite = 0;
+      if (editDocId !== null) {
+        var existingRec = records.find(function(item) { return item.id === editDocId; });
+        if (existingRec && normalizeStatus(existingRec.status) !== "not_delivered") {
+          var prevBk = getOrderKgBreakdown(existingRec);
+          prevRed = prevBk.red;
+          prevWhite = prevBk.white;
+        }
+      }
+
+      var availRed = stockNow.remainingRed + prevRed;
+      var availWhite = stockNow.remainingWhite + prevWhite;
+
+      if (kgRed > availRed || kgWhite > availWhite) {
+        var warnMsg = "ئاگاداری مەخزەن:\n";
+        if (kgRed > availRed) warnMsg += "- ماسی سوور تەنیا " + availRed + " کیلۆ ماوە (داواکراو: " + kgRed + " کیلۆ)\n";
+        if (kgWhite > availWhite) warnMsg += "- ماسی سپی تەنیا " + availWhite + " کیلۆ ماوە (داواکراو: " + kgWhite + " کیلۆ)\n";
+        warnMsg += "دڵنیایت لە تۆمارکردنی ئەم ئۆردەرە؟";
+        if (!confirm(warnMsg)) return;
+      }
+
       var items = [];
       if (kgRed > 0) items.push("ماسی گۆشت سوور");
       if (kgWhite > 0) items.push("ماسی گۆشت سپی");
@@ -3207,6 +3354,7 @@
         db.collection("orders").add(payload).then(function() {
           resetForm();
           selectSection("records");
+          showToast("ئۆردەر بە سەرکەوتوویی تۆمار کرا.");
         }).catch(function(err) {
           alert("هەڵە لە پاشەکەوتکردن: " + err.message);
         });
@@ -3214,6 +3362,7 @@
         db.collection("orders").doc(editDocId).update(payload).then(function() {
           resetForm();
           selectSection("records");
+          showToast("گۆڕانکاری ئۆردەر پاشەکەوت کرا.");
         }).catch(function(err) {
           alert("هەڵە لە نوێکردنەوە: " + err.message);
         });
@@ -3243,7 +3392,9 @@
       if (hasRole(roles, "driver")) updateData.driverName = currentUser.username;
       if (nextStatus === "delivered") updateData.paymentStatus = "unpaid";
 
-      db.collection("orders").doc(docId).update(updateData).catch(function(err) {
+      db.collection("orders").doc(docId).update(updateData).then(function() {
+        showToast("دۆخی ئۆردەر نوێکرایەوە.");
+      }).catch(function(err) {
         alert("هەڵە لە گۆڕینی دۆخ: " + err.message);
       });
     }
@@ -3265,6 +3416,8 @@
         paymentStatus: nextPaymentStatus === "paid" ? "paid" : "unpaid",
         paymentUpdatedAt: Date.now(),
         paymentUpdatedBy: currentUser.username
+      }).then(function() {
+        showToast(nextPaymentStatus === "paid" ? "کرا بە پەیمێنت." : "کرا بە ئەن پەیمێنت.");
       }).catch(function(err) {
         alert("هەڵە لە نوێکردنەوەی دۆخی پارە: " + err.message);
       });
@@ -3306,7 +3459,9 @@
       if (!isCloudReady || !db) return;
 
       if (confirm("دڵنیایت لە سڕینەوەی ئەم تۆمارە؟")) {
-        db.collection("orders").doc(docId).delete().catch(function(err) {
+        db.collection("orders").doc(docId).delete().then(function() {
+          showToast("تۆمار سڕدرایەوە.");
+        }).catch(function(err) {
           alert("هەڵە لە سڕینەوە: " + err.message);
         });
       }
@@ -3328,7 +3483,7 @@
       var tbodyEl = document.getElementById("payment-rows");
       if (!tbodyEl || !currentUser || !canManagePayments(currentUser.roles)) return;
 
-      var deliveredOrders = records.filter(function(item) {
+      var allDeliveredForDay = records.filter(function(item) {
         var isDelivered = normalizeStatus(item.status) === "delivered";
         var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
         return isDelivered && dayMatch;
@@ -3336,17 +3491,25 @@
 
       var paidSum = 0;
       var unpaidSum = 0;
-      var html = "";
+      for (var s = 0; s < allDeliveredForDay.length; s++) {
+        var ord = allDeliveredForDay[s];
+        var ordAmt = parseFloat(ord.total) || 0;
+        if (normalizePaymentStatus(ord.paymentStatus) === "paid") paidSum += ordAmt;
+        else unpaidSum += ordAmt;
+      }
 
-      for (var i = 0; i < deliveredOrders.length; i++) {
-        var r = deliveredOrders[i];
+      var filteredOrders = allDeliveredForDay.filter(function(item) {
+        if (selectedPaymentFilter === "ALL") return true;
+        return normalizePaymentStatus(item.paymentStatus) === selectedPaymentFilter;
+      });
+
+      var html = "";
+      for (var i = 0; i < filteredOrders.length; i++) {
+        var r = filteredOrders[i];
         var safeId = escapeHtml(r.id || "");
         var amt = parseFloat(r.total) || 0;
         var disc = parseFloat(r.discount) || 0;
         var pStatus = normalizePaymentStatus(r.paymentStatus);
-
-        if (pStatus === "paid") paidSum += amt;
-        else unpaidSum += amt;
 
         html += "<tr>" +
           "<td>" + escapeHtml(r.date || "") + "</td>" +
@@ -3363,12 +3526,12 @@
         "</tr>";
       }
 
-      if (deliveredOrders.length === 0) {
-        html = "<tr><td colspan='8' style='text-align:center; color:#64748b; padding:18px;'>هیچ ئۆردەرێکی وەرگیراو لەم پەڕەیەدا نییە بۆ پارە وەرگرتن</td></tr>";
+      if (filteredOrders.length === 0) {
+        html = "<tr><td colspan='8' style='text-align:center; color:#64748b; padding:18px;'>هیچ ئۆردەرێک لەم فلتەرەدا نییە</td></tr>";
       }
 
       tbodyEl.innerHTML = html;
-      document.getElementById("pay-count-all").textContent = deliveredOrders.length;
+      document.getElementById("pay-count-all").textContent = allDeliveredForDay.length;
       document.getElementById("pay-sum-paid").textContent = formatNumber(paidSum);
       document.getElementById("pay-sum-unpaid").textContent = formatNumber(unpaidSum);
     }
@@ -3377,6 +3540,8 @@
       var tbody = document.getElementById("rows");
       var summaryEl = document.getElementById("day-summary");
       var listTitleEl = document.getElementById("list-title");
+      var searchInput = document.getElementById("records-search");
+      var q = searchInput ? String(searchInput.value || "").trim().toLowerCase() : "";
       var html = "";
 
       var roles = currentUser ? currentUser.roles : [];
@@ -3390,7 +3555,10 @@
         var dayMatch = selectedDayPage === "ALL" || item.date === selectedDayPage;
         var st = normalizeStatus(item.status);
         var statusMatch = selectedStatusFilter === "ALL" || st === selectedStatusFilter;
-        return dayMatch && statusMatch;
+        if (!dayMatch || !statusMatch) return false;
+        if (!q) return true;
+        var hay = [item.name, item.phone, item.address, item.item, item.date].join(" ").toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
 
       var sumKg = 0;
@@ -3599,6 +3767,11 @@
       var statusFilterBtn = e.target.closest("[data-status-filter]");
       if (statusFilterBtn) {
         selectStatusFilter(statusFilterBtn.getAttribute("data-status-filter"));
+        return;
+      }
+      var payFilterBtn = e.target.closest("[data-pay-filter]");
+      if (payFilterBtn) {
+        selectPaymentFilter(payFilterBtn.getAttribute("data-pay-filter"));
         return;
       }
       var setStatusBtn = e.target.closest("[data-set-status]");
