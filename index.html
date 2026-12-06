@@ -2072,9 +2072,21 @@
       }
 
       var discountVal = parseFloat(r.discount) || 0;
-      var receiptEl = document.getElementById("receipt");
-      receiptEl.innerHTML =
-        "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' loading='eager' decoding='sync' onerror=\"this.parentNode.style.display='none'\" /></div>" +
+      var logoUrl = new URL("logo.png", window.location.href).href;
+
+      var receiptHtml =
+        "<!DOCTYPE html><html lang='ckb' dir='rtl'><head><meta charset='UTF-8' /><title>پسوولە</title>" +
+        "<style>" +
+        "body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;color:#000;background:#fff;}" +
+        ".box{border:2px solid #000;padding:20px;max-width:440px;margin:0 auto;}" +
+        ".logo{text-align:center;border-bottom:1.5px dashed #000;padding-bottom:10px;margin-bottom:14px;}" +
+        ".logo img{max-width:140px;height:auto;display:block;margin:0 auto;}" +
+        "p{margin:6px 0;font-size:14px;}" +
+        "hr{border:0;border-top:1px dashed #000;margin:10px 0;}" +
+        ".total{font-size:18px;font-weight:800;}" +
+        "@media print{body{padding:0;}.box{border:none;max-width:100%;}}" +
+        "</style></head><body><div class='box'>" +
+        "<div class='logo'><img src='" + escapeHtml(logoUrl) + "' alt='Logo' onload='window.focus();window.print();' onerror='this.parentNode.style.display=\"none\";window.focus();window.print();' /></div>" +
         "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
         "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
         "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
@@ -2084,13 +2096,39 @@
         "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
         "<p><strong>دیسکاوەنت:</strong> " + escapeHtml(formatNumber(discountVal)) + "</p>" +
         "<hr />" +
-        "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
+        "<p class='total'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>" +
+        "</div></body></html>";
 
-      receiptEl.style.display = "block";
-      window.print();
-      setTimeout(function() {
+      var printWin = window.open("", "_blank", "width=500,height=650");
+      if (printWin) {
+        printWin.document.open();
+        printWin.document.write(receiptHtml);
+        printWin.document.close();
+        setTimeout(function() {
+          try {
+            if (!printWin.closed) {
+              printWin.focus();
+              printWin.print();
+            }
+          } catch (e) {}
+        }, 120);
+      } else {
+        var receiptEl = document.getElementById("receipt");
+        receiptEl.innerHTML =
+          "<div class='receipt-logo'><img src='logo.png' alt='Logo' onerror=\"this.parentNode.style.display='none'\" /></div>" +
+          "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
+          "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
+          "<p><strong>ژمارەی مۆبایل:</strong> " + escapeHtml(r.phone || "") + "</p>" +
+          "<p><strong>ناونیشان:</strong> " + escapeHtml(r.address || "") + "</p>" +
+          "<hr />" + detailsHtml +
+          "<p><strong>نرخی دلیڤەری:</strong> " + escapeHtml(r.delivery != null ? r.delivery : 0) + "</p>" +
+          "<p><strong>دیسکاوەنت:</strong> " + escapeHtml(formatNumber(discountVal)) + "</p>" +
+          "<hr />" +
+          "<p style='font-size:18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
+        receiptEl.style.display = "block";
+        window.print();
         receiptEl.style.display = "none";
-      }, 150);
+      }
     }
 
     document.addEventListener("change", function(e) {
