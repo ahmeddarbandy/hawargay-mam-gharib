@@ -275,6 +275,77 @@
       display: none;
     }
 
+    .day-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .day-tab {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-tab:hover {
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    .day-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    .day-picker-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-picker-box input[type="date"] {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 13.5px;
+    }
+
+    .day-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -348,6 +419,10 @@
       padding: 24px;
       max-width: 460px;
       margin: 20px auto;
+      background-color: #ffffff;
+      color: #000000;
+      direction: rtl;
+      text-align: right;
     }
 
     #receipt .receipt-logo {
@@ -360,10 +435,12 @@
     #receipt .receipt-logo img {
       max-width: 150px;
       height: auto;
+      display: block;
+      margin: 0 auto;
     }
 
     @media print {
-      .no-print { display: none !important; }
+      body > *:not(#receipt) { display: none !important; }
       #receipt { display: block !important; }
     }
   </style>
@@ -467,7 +544,7 @@
           </div>
 
           <div class="field-group">
-            <label>ڕۆژژمێر (بەروار)</label>
+            <label>ڕۆژژمێر (بەرواری ڕۆژەکە هەڵبژێرە)</label>
             <input id="date" type="date" />
           </div>
 
@@ -485,7 +562,18 @@
       </div>
 
       <div class="card">
-        <h2>لیستی تۆمارکردنەکان</h2>
+        <h2 id="list-title">لیستی تۆمارکردنەکان (پەڕەی ڕۆژەکان)</h2>
+
+        <div class="day-toolbar">
+          <div class="day-tabs" id="day-tabs"></div>
+          <div class="day-picker-box">
+            <label for="page-day-picker" style="margin:0;">کردنەوەی پەڕەی ڕۆژ:</label>
+            <input id="page-day-picker" type="date" onchange="selectDayPage(this.value)" />
+          </div>
+        </div>
+
+        <div class="day-summary" id="day-summary"></div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -548,6 +636,7 @@
     var currentUser = null;
     var editDocId = null;
     var records = [];
+    var selectedDayPage = "ALL";
 
     function escapeHtml(value) {
       return String(value == null ? "" : value)
@@ -569,6 +658,50 @@
       var m = String(now.getMonth() + 1).padStart(2, "0");
       var d = String(now.getDate()).padStart(2, "0");
       return y + "-" + m + "-" + d;
+    }
+
+    function selectDayPage(dayVal) {
+      selectedDayPage = dayVal || "ALL";
+      var picker = document.getElementById("page-day-picker");
+      if (picker) {
+        picker.value = selectedDayPage !== "ALL" ? selectedDayPage : "";
+      }
+      var dateInput = document.getElementById("date");
+      if (dateInput && selectedDayPage !== "ALL" && editDocId === null) {
+        dateInput.value = selectedDayPage;
+      }
+      renderDayTabs();
+      renderTable();
+    }
+
+    function getAvailableDays() {
+      var daySet = {};
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].date) {
+          daySet[records[i].date] = true;
+        }
+      }
+      if (selectedDayPage && selectedDayPage !== "ALL") {
+        daySet[selectedDayPage] = true;
+      }
+      return Object.keys(daySet).sort().reverse();
+    }
+
+    function renderDayTabs() {
+      var tabsContainer = document.getElementById("day-tabs");
+      if (!tabsContainer) return;
+
+      var days = getAvailableDays();
+      var html = "<button type='button' class='day-tab" + (selectedDayPage === "ALL" ? " active" : "") + "' data-day-page='ALL'>هەموو ڕۆژەکان (" + records.length + ")</button>";
+
+      for (var i = 0; i < days.length; i++) {
+        var dayStr = days[i];
+        var countForDay = records.filter(function(item) { return item.date === dayStr; }).length;
+        var activeClass = selectedDayPage === dayStr ? " active" : "";
+        html += "<button type='button' class='day-tab" + activeClass + "' data-day-page='" + escapeHtml(dayStr) + "'>پەڕەی " + escapeHtml(dayStr) + " (" + countForDay + ")</button>";
+      }
+
+      tabsContainer.innerHTML = html;
     }
 
     function startRealtimeSync() {
@@ -596,6 +729,7 @@
           data.id = doc.id;
           records.push(data);
         });
+        renderDayTabs();
         renderTable();
       }, function(error) {
         console.error("Firestore snapshot error:", error);
@@ -633,6 +767,7 @@
       }
 
       startRealtimeSync();
+      renderDayTabs();
       renderTable();
     }
 
@@ -644,6 +779,7 @@
       currentUser = null;
       editDocId = null;
       records = [];
+      selectedDayPage = "ALL";
       document.getElementById("login-pass").value = "";
       document.getElementById("app-section").style.display = "none";
       document.getElementById("login-section").style.display = "block";
@@ -675,7 +811,7 @@
       document.getElementById("kg-white").value = "";
       document.getElementById("price-white").value = "8500";
       document.getElementById("delivery").value = "";
-      document.getElementById("date").value = getTodayDate();
+      document.getElementById("date").value = selectedDayPage !== "ALL" ? selectedDayPage : getTodayDate();
       document.getElementById("total").value = 0;
 
       editDocId = null;
@@ -824,20 +960,47 @@
 
     function renderTable() {
       var tbody = document.getElementById("rows");
+      var summaryEl = document.getElementById("day-summary");
+      var listTitleEl = document.getElementById("list-title");
       var html = "";
       var canEdit = currentUser && (currentUser.role === "manager" || currentUser.role === "entry");
       var canDelete = currentUser && currentUser.role === "manager";
 
-      for (var i = 0; i < records.length; i++) {
-        var r = records[i];
+      var visibleRecords = selectedDayPage === "ALL"
+        ? records
+        : records.filter(function(item) { return item.date === selectedDayPage; });
+
+      var sumKg = 0;
+      var sumTotal = 0;
+      for (var k = 0; k < visibleRecords.length; k++) {
+        sumKg += parseFloat(visibleRecords[k].kg) || 0;
+        sumTotal += parseFloat(visibleRecords[k].total) || 0;
+      }
+
+      if (listTitleEl) {
+        listTitleEl.textContent = selectedDayPage === "ALL"
+          ? "لیستی تۆمارکردنەکان (هەموو ڕۆژەکان)"
+          : "لیستی تۆمارکردنەکان — پەڕەی ڕۆژی " + selectedDayPage;
+      }
+
+      if (summaryEl) {
+        summaryEl.innerHTML =
+          "<span>پەڕەی چالاک: " + (selectedDayPage === "ALL" ? "هەموو ڕۆژەکان" : escapeHtml(selectedDayPage)) + "</span>" +
+          "<span>ژمارەی تۆمار: " + visibleRecords.length + "</span>" +
+          "<span>کۆی کیلۆ: " + formatNumber(sumKg) + " کیلۆ</span>" +
+          "<span>کۆی گشتی پارە: " + formatNumber(sumTotal) + "</span>";
+      }
+
+      for (var i = 0; i < visibleRecords.length; i++) {
+        var r = visibleRecords[i];
         var safeId = escapeHtml(r.id || "");
-        var actionButtons = "<button type='button' class='btn-print' onclick='printOneById(\"" + safeId + "\")'>پرێنت</button>";
+        var actionButtons = "<button type='button' class='btn-print' data-print-id='" + safeId + "'>پرێنت</button>";
 
         if (canEdit) {
-          actionButtons = "<button type='button' class='btn-edit' onclick='editRecordById(\"" + safeId + "\")'>ئیدیت</button>" + actionButtons;
+          actionButtons = "<button type='button' class='btn-edit' data-edit-id='" + safeId + "'>ئیدیت</button>" + actionButtons;
         }
         if (canDelete) {
-          actionButtons += "<button type='button' class='btn-delete' onclick='deleteRecordById(\"" + safeId + "\")'>سڕینەوە</button>";
+          actionButtons += "<button type='button' class='btn-delete' data-delete-id='" + safeId + "'>سڕینەوە</button>";
         }
 
         var breakdown = getBreakdownHtml(r);
@@ -859,16 +1022,44 @@
         "</tr>";
       }
 
-      if (records.length === 0) {
-        html = "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە تا ئێستا</td></tr>";
+      if (visibleRecords.length === 0) {
+        html = "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:20px;'>هیچ تۆمارێک نییە لەم ڕۆژەدا</td></tr>";
       }
 
       tbody.innerHTML = html;
     }
 
+    document.addEventListener("click", function(e) {
+      var dayBtn = e.target.closest("[data-day-page]");
+      if (dayBtn) {
+        selectDayPage(dayBtn.getAttribute("data-day-page"));
+        return;
+      }
+
+      var printBtn = e.target.closest("[data-print-id]");
+      if (printBtn) {
+        printOneById(printBtn.getAttribute("data-print-id"));
+        return;
+      }
+
+      var editBtn = e.target.closest("[data-edit-id]");
+      if (editBtn) {
+        editRecordById(editBtn.getAttribute("data-edit-id"));
+        return;
+      }
+
+      var deleteBtn = e.target.closest("[data-delete-id]");
+      if (deleteBtn) {
+        deleteRecordById(deleteBtn.getAttribute("data-delete-id"));
+      }
+    });
+
     function printOneById(docId) {
       var r = records.find(function(item) { return item.id === docId; });
-      if (!r) return;
+      if (!r) {
+        alert("تۆمارەکە نەدۆزرایەوە بۆ پرێنتکردن.");
+        return;
+      }
 
       var detailsHtml = "";
       if (r.redKg > 0 || r.whiteKg > 0) {
@@ -884,7 +1075,8 @@
           "<p><strong>نرخ:</strong> " + escapeHtml(r.price != null ? r.price : 0) + "</p>";
       }
 
-      document.getElementById("receipt").innerHTML =
+      var receiptEl = document.getElementById("receipt");
+      receiptEl.innerHTML =
         "<div class='receipt-logo'><img src='logo.png' alt='Hawargay Mam Gharib Logo' /></div>" +
         "<p><strong>بەروار:</strong> " + escapeHtml(r.date || "") + "</p>" +
         "<p><strong>ناو:</strong> " + escapeHtml(r.name || "") + "</p>" +
@@ -896,7 +1088,13 @@
         "<hr />" +
         "<p style='font-size: 18px;'><strong>کۆی گشتی:</strong> " + escapeHtml(r.total != null ? r.total : 0) + "</p>";
 
-      window.print();
+      receiptEl.style.display = "block";
+      setTimeout(function() {
+        window.print();
+        setTimeout(function() {
+          receiptEl.style.display = "none";
+        }, 300);
+      }, 100);
     }
   </script>
 </body>
